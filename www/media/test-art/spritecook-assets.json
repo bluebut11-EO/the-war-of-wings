@@ -1,0 +1,35 @@
+{
+  "note": "SpriteCook test art (free credits). Not yet used by the game.",
+  "assets": [
+    {
+      "file": "../title.png",
+      "asset_id": "53d75cd0-9e05-422d-83b6-aab10dbc50d6",
+      "sha12": "adcb12d40801",
+      "label": "style-ref title.png"
+    },
+    {
+      "file": "hajun.png",
+      "asset_id": "97129bfb-ab10-4f11-a50a-67591d73d17e",
+      "sha12": "cce5aaa89562",
+      "label": "Hajun"
+    },
+    {
+      "file": "hana.png",
+      "asset_id": "bf338aec-ed7e-4f9c-a22e-12f89c430137",
+      "sha12": "9f2be57ed81c",
+      "label": "Hana"
+    },
+    {
+      "file": "sol.png",
+      "asset_id": "74ba6b9e-5844-42eb-9f60-f1c7b25673f6",
+      "sha12": "66754cf26e48",
+      "label": "Sol"
+    },
+    {
+      "file": "trio.png",
+      "asset_id": "603dfa08-52c1-4b75-9d84-e2c2bd2122b4",
+      "sha12": "3863769ece4d",
+      "label": "Hajun + Hana + Sol"
+    }
+  ]
+}
