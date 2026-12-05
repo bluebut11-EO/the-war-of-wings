@@ -219,7 +219,7 @@ html[lang=en] #title .logo .ko{font-size:16px;letter-spacing:.14em}
   <div id="shop" hidden><div class="sheet panel" id="shopSheet"></div></div>
 
   <section id="title" class="gutter" hidden>
-    <div id="titleMedia" aria-hidden="true" data-img='["media/title.png", "https://d8j0ntlcm91z4.cloudfront.net/user_3KkGGOriAdCX1K3K6BvMto6W8aM/hf_20261016_192137_71259810-c47d-4451-b092-aef083187a6f.png"]' data-vid='["media/title.mp4", "https://d8j0ntlcm91z4.cloudfront.net/user_3KkGGOriAdCX1K3K6BvMto6W8aM/hf_20261016_193332_1f44b91c-636d-4ca9-bcb5-1029cb813327.mp4"]'><img class="blur" alt=""><img class="main" alt=""><video muted loop playsinline preload="auto"></video><div class="shade"></div></div>
+    <div id="titleMedia" aria-hidden="true" data-img='["media/title.png"]' data-vid='["media/title.mp4"]'><img class="blur" alt=""><img class="main" alt=""><video muted loop playsinline preload="auto"></video><div class="shade"></div></div>
     
     
     
@@ -286,9 +286,9 @@ html[lang=en] #title .logo .ko{font-size:16px;letter-spacing:.14em}
 
 /* Character voice lines made with Higgsfield (ElevenLabs v4 voices). */
 const Clips = (() => {
-  const LIB = {"title": [{"l": "media/voice/title1.mp3", "r": "https://d8j0ntlcm91z4.cloudfront.net/user_3KkGGOriAdCX1K3K6BvMto6W8aM/hf_20261016_194142_8d4513f5-c021-462f-a7c7-b8dd83c6646f.mp3"}], "ok": [{"l": "media/voice/ok1.mp3", "r": "https://d8j0ntlcm91z4.cloudfront.net/user_3KkGGOriAdCX1K3K6BvMto6W8aM/hf_20261016_194151_c8301791-7342-4c20-b340-49e26fe10d94.mp3"}], "go": [{"l": "media/voice/go1.mp3", "r": "https://d8j0ntlcm91z4.cloudfront.net/user_3KkGGOriAdCX1K3K6BvMto6W8aM/hf_20261016_194151_33088f66-650b-488d-a087-23a573dd33ad.mp3"}], "no": [{"l": "media/voice/no1.mp3", "r": "https://d8j0ntlcm91z4.cloudfront.net/user_3KkGGOriAdCX1K3K6BvMto6W8aM/hf_20261016_194151_c751ccee-238b-4859-951c-c619f38f5b77.mp3"}], "win": [{"l": "media/voice/win1.mp3", "r": "https://d8j0ntlcm91z4.cloudfront.net/user_3KkGGOriAdCX1K3K6BvMto6W8aM/hf_20261016_194152_464b16d9-ef61-4d87-bdb3-8bdb7dc906bd.mp3"}]};
+  const LIB = {"title": [{"l": "media/voice/title1.mp3"}], "ok": [{"l": "media/voice/ok1.mp3"}], "go": [{"l": "media/voice/go1.mp3"}], "no": [{"l": "media/voice/no1.mp3"}], "win": [{"l": "media/voice/win1.mp3"}]};
   const cache = {}; let cur = null, last = 0, okFn = () => true;
-  const make = c => { const a = new Audio(); a.preload = 'auto'; let tried = 0; a.addEventListener('error', () => { if (tried++ === 0){ a.src = c.r; if (a._want) a.play().catch(() => {}); } }); a.src = c.l; return a; };
+  const make = c => { const a = new Audio(); a.preload = 'auto'; let tried = 0; a.addEventListener('error', () => { if (tried++ === 0 && c.r){ a.src = c.r; if (a._want) a.play().catch(() => {}); } }); a.src = c.l; return a; };
   return {
     setOk(f){ okFn = f; },
     has(key){ return !!LIB[key]; },
@@ -3644,7 +3644,8 @@ resize();
 showTitle();
 requestAnimationFrame(frame);
 
-Clips.setOk(() => !!(AudioSys.ctx && AudioSys.sfxOn));
+// recorded voice lines are in Korean: play them only when Korean is selected
+Clips.setOk(() => LANG === 'ko' && !!(AudioSys.ctx && AudioSys.sfxOn));
 
 })();
 </script>
