@@ -49,6 +49,19 @@ button:focus-visible{outline:3px solid var(--dawn);outline-offset:2px}
 #title .logo .ko{font-family:var(--f-story);font-weight:700;font-size:20px;letter-spacing:.5em;margin-top:10px;color:#FFE9B8}
 html[lang=en] #title .logo .ko{font-size:16px;letter-spacing:.14em}
 #title .menu{display:flex;flex-direction:column;gap:12px;width:min(320px,100%)}
+#title .menu .row{display:flex;gap:8px}
+#title .menu .row .btn{flex:1;min-width:0;padding-inline:6px;font-size:15px}
+#intro{position:absolute;inset:0;z-index:30;background:#0E1230}
+#intro canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#introSkip{position:absolute;right:calc(14px + env(safe-area-inset-right,0px));top:calc(14px + env(safe-area-inset-top,0px));min-height:40px;padding:6px 16px;font-size:15px}
+#intro .bottom{position:absolute;left:0;right:0;bottom:0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,rgba(8,10,24,0),rgba(8,10,24,.85) 30%);display:flex;flex-direction:column;gap:12px;align-items:center}
+#intro .cap{font-family:var(--f-story);font-size:clamp(17px,4.4vw,22px);line-height:1.6;text-align:center;max-width:32em;word-break:keep-all;text-wrap:pretty;text-shadow:0 2px 8px rgba(0,0,0,.6);min-height:3.2em}
+#intro .cap.in{animation:capIn .6s ease-out}
+@keyframes capIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){ #intro .cap.in{animation:none} }
+#intro .nav{display:flex;align-items:center;gap:16px;width:min(420px,100%);justify-content:space-between}
+#intro .dots{display:flex;gap:8px} #intro .dots i{width:9px;height:9px;border-radius:50%;background:#3A4270} #intro .dots i.on{background:var(--dawn)}
+#intro #introNext{min-width:140px}
 #title .foot{font-size:12px;color:var(--muted);text-align:center}
 
 /* ---------- choose screens ---------- */
@@ -227,13 +240,16 @@ html[lang=en] #title .logo .ko{font-size:16px;letter-spacing:.14em}
     <div class="menu">
       <button class="btn gold" id="newBtn" data-i18n="ui.new">New Game</button>
       <button class="btn" id="contBtn" hidden data-i18n="ui.cont">Continue</button>
-      <button class="btn" id="titleSound">Sound On</button>
-      <button class="btn" id="langBtn" lang="ko">한국어</button>
+      <div class="row"><button class="btn" id="titleSound">Sound On</button><button class="btn" id="introBtn" data-i18n="ui.intro">Intro</button><button class="btn" id="langBtn" lang="ko">한국어</button></div>
     </div>
     <div class="foot" data-i18n="title.foot">Phone: use the on-screen buttons. Computer: arrow keys and Space.</div>
   </section>
 
   <section id="choose" class="screen gutter" hidden></section>
+  <section id="intro" hidden><canvas id="introCv"></canvas>
+    <button class="btn" id="introSkip">Skip</button>
+    <div class="bottom gutter"><div id="introCap" class="cap"></div><div class="nav"><div id="introDots" class="dots"></div><button class="btn gold" id="introNext">Next</button></div></div>
+  </section>
   <section id="ending" class="gutter" hidden></section>
   <div id="fade"></div>
 </div>
@@ -3582,6 +3598,7 @@ document.addEventListener('visibilitychange', () => {
 function armBack(){ try { if (!history.state || !history.state.wow) history.pushState({ wow: 1 }, ''); } catch (e) {} }
 function handleBack(){
   let stay = true;
+  if (IN.on){ closeIntro(); return true; }
   if (!$('shop').hidden){ const c = $('shopSheet').querySelector('.close'); if (c) c.click(); }
   else if (!$('menu').hidden) closeMenu();
   else if (S.mode === 'choose'){ $('choose').hidden = true; showTitle(); }
@@ -3599,9 +3616,117 @@ if (CapApp && CapApp.addListener){
   document.addEventListener('pointerdown', armBack, { once: true, capture: true });
 }
 
+/* ---------- Intro: shown once on first launch (also after updating), replayable from the title / Settings ---------- */
+const INTRO_KEY = 'wow-intro-seen', INTRO_N = 5, INTRO_DUR = 5.8;
+const IN = { on: false, t: 0, i: 0, last: 0, img: null, raf: 0, done: null, prevTrack: null, prevBusy: false };
+function openIntro(){
+  return new Promise(res => {
+    if (IN.on) return res();
+    if (!IN.img){ IN.img = new Image(); IN.img.src = 'media/title.png'; }
+    Object.assign(IN, { on: true, t: 0, i: 0, done: res, last: performance.now(), prevTrack: AudioSys.cur && AudioSys.cur.name, prevBusy: S.busy });
+    S.busy = true; heldKeys.length = 0;
+    $('intro').hidden = false; $('introSkip').textContent = tr('in.skip');
+    introScene(0); AudioSys.play('title');
+    cancelAnimationFrame(IN.raf); IN.raf = requestAnimationFrame(introFrame);
+  });
+}
+function introScene(i){
+  IN.i = i; IN.t = 0;
+  const cap = $('introCap'); cap.classList.remove('in'); void cap.offsetWidth; cap.textContent = tr('in.' + i); cap.classList.add('in');
+  $('introNext').textContent = i === INTRO_N - 1 ? tr('in.start') : tr('in.next');
+  $('introDots').innerHTML = Array.from({ length: INTRO_N }, (_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('');
+  if (i === 0) Clips.play('title', { force: true });
+  if (i === INTRO_N - 1) Clips.play('go', { force: true });
+}
+function introNext(){ AudioSys.init(); if (IN.i < INTRO_N - 1){ AudioSys.sfx('page'); introScene(IN.i + 1); } else closeIntro(); }
+function closeIntro(){
+  if (!IN.on) return;
+  IN.on = false; cancelAnimationFrame(IN.raf); store.set(INTRO_KEY, true);
+  $('intro').hidden = true; S.busy = IN.prevBusy;
+  if (IN.prevTrack && IN.prevTrack !== 'title') AudioSys.play(IN.prevTrack);
+  const r = IN.done; IN.done = null; if (r) r();
+}
+$('introSkip').onclick = e => { e.stopPropagation(); AudioSys.init(); AudioSys.sfx('cancel'); closeIntro(); };
+$('introNext').onclick = e => { e.stopPropagation(); introNext(); };
+$('introCv').addEventListener('pointerdown', () => introNext());
+window.addEventListener('keydown', e => {
+  if (!IN.on) return;
+  if (e.code === 'Escape') closeIntro(); else if (e.code === 'Space' || e.code === 'Enter' || e.code === 'ArrowRight') introNext(); else return;
+  e.preventDefault(); e.stopImmediatePropagation();
+}, true);
+$('introBtn').onclick = () => { AudioSys.init(); AudioSys.sfx('select'); openIntro(); };
+
+function introFrame(now){
+  if (!IN.on) return;
+  const dt = Math.min(.05, (now - IN.last) / 1000); IN.last = now; IN.t += dt;
+  if (IN.t > INTRO_DUR + (IN.i === INTRO_N - 1 ? 2.5 : 0)){ if (IN.i < INTRO_N - 1) introScene(IN.i + 1); else { closeIntro(); return; } }
+  const c = $('introCv'), W = c.clientWidth, H = c.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)){ c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
+  const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  drawIntro(g, W, H, IN.i, IN.t, now / 1000);
+  IN.raf = requestAnimationFrame(introFrame);
+}
+function drawIntro(g, W, H, i, st, T){
+  const p = Math.min(1, st / INTRO_DUR), m = MOTION, cx = W / 2, sc = Math.min(W, H * .9), gy = H * .56;
+  const sky = (a, b) => { const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, a); gr.addColorStop(1, b); g.fillStyle = gr; g.fillRect(0, 0, W, H); };
+  const stars = (n, a) => { for (let k = 0; k < n; k++){ const x = (k * 137.5 % 100) / 100 * W, y = (k * 61.8 % 100) / 100 * H * .6; g.globalAlpha = a * (.4 + .6 * Math.abs(Math.sin(T * .8 + k))); g.fillStyle = '#FFF6DA'; g.fillRect(x, y, 2, 2); } g.globalAlpha = 1; };
+  const glow = (x, y, r, col, a) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.globalAlpha = a; g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); g.globalAlpha = 1; };
+  const hill = (y, col, amp, ph) => { g.fillStyle = col; g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W + 20; x += 20) g.lineTo(x, y + Math.sin(x / W * 5 + ph) * amp); g.lineTo(W, H); g.closePath(); g.fill(); };
+  const fadeIn = Math.min(1, st / .6);
+  g.save(); g.globalAlpha = 1;
+  if (i === 0){
+    sky('#0E1230', '#2A2456'); stars(70, 1);
+    if (IN.img && IN.img.complete && IN.img.naturalWidth){ const im = IN.img, s = Math.max(W / im.naturalWidth, H / im.naturalHeight) * (1 + .04 * p * m); g.globalAlpha = .28 * fadeIn; g.drawImage(im, cx - im.naturalWidth * s / 2, H / 2 - im.naturalHeight * s / 2, im.naturalWidth * s, im.naturalHeight * s); g.globalAlpha = 1; }
+    glow(cx, H * .42, sc * .45, 'rgba(255,190,110,.55)', .6 + .2 * Math.sin(T * 1.2));
+    drawDragon(g, cx, H * .44 + Math.sin(T * 1.5) * 6 * m, sc * .24, LOOKS.sol, T, { face: 1 });
+  } else if (i === 1){
+    sky('#F2A65A', '#6E4A7E'); glow(W * .78, H * .2, sc * .3, 'rgba(255,236,170,.8)', .8);
+    hill(H * .5, '#8A5A6E', H * .03, 1); hill(H * .58, '#B97A4A', H * .025, 3); g.fillStyle = '#C9A25E'; g.fillRect(0, gy + H * .06, W, H);
+    for (let k = 0; k < 14; k++){ const x = (k * 97 + T * 30 * m) % (W + 40) - 20, y = (k * 53 + T * 40 * m) % (H * .9); g.fillStyle = k % 2 ? '#E5772E' : '#C9452A'; g.beginPath(); g.ellipse(x, y, 4, 2.4, T + k, 0, 7); g.fill(); }
+    const ky = gy + H * .2, ks = sc * .3;
+    drawKid(g, cx - sc * .3, ky, ks, 'hajun', 'down', 0); drawKid(g, cx + sc * .3, ky, ks, 'hana', 'down', 0);
+    const hatch = p > .5, ey = gy + H * .16;
+    glow(cx, ey - sc * .08, sc * (.22 + .06 * Math.sin(T * 3)), 'rgba(255,240,190,.9)', hatch ? .9 : .6);
+    if (!hatch) drawEgg(g, cx, ey, sc * .2, T, p > .3);
+    else { const k = Math.min(1, (p - .5) / .15); drawDragon(g, cx, ey - sc * .05 - k * 8, sc * .2 * (.6 + .4 * k), LOOKS.sol, T, { face: 1 }); }
+  } else if (i === 2){
+    sky('#3A3470', '#B9729A'); stars(40, .6);
+    const ix = cx, iy = H * .5 + Math.sin(T * .8) * 5 * m, iw = sc * .62;
+    g.fillStyle = '#5E4A86'; g.beginPath(); g.moveTo(ix - iw / 2, iy); g.quadraticCurveTo(ix, iy + iw * .55, ix + iw / 2, iy); g.closePath(); g.fill();
+    g.fillStyle = '#8FC7A6'; g.beginPath(); g.ellipse(ix, iy, iw / 2, iw * .1, 0, 0, 7); g.fill();
+    drawBeacon(g, ix, iy, sc * .14, 0, T);
+    const tribes = ['sprig', 'ripple', 'kindle', 'glint', 'jolt'];
+    tribes.forEach((id, k) => { const a = Math.PI * (1.12 + k * .19), r = sc * .42, x = ix + Math.cos(a) * r * 1.05, y = H * .42 + Math.sin(a) * r * .55 + Math.sin(T * 2 + k) * 5 * m; drawDragon(g, x, y, sc * .13, LOOKS[id], T + k, { face: x < ix ? 1 : -1 }); });
+    for (let k = 0; k < 7; k++){ const x = ix + Math.sin(T * .5 * m + k * 2) * iw * .5, y = iy + iw * .12 + Math.cos(T * .4 + k) * 20; glow(x, y, sc * .14, 'rgba(60,30,90,.9)', .55 + .25 * p); }
+  } else if (i === 3){
+    sky('#9FD3F7', '#F7E3C4'); glow(cx, H * .3, sc * .5, 'rgba(255,240,190,.9)', .35 + .4 * p);
+    for (let k = 0; k < 5; k++){ const x = ((k * 211 + T * 12 * m) % (W + 160)) - 80, y = H * (.12 + k * .07); g.fillStyle = 'rgba(255,255,255,.75)'; g.beginPath(); g.ellipse(x, y, 60, 16, 0, 0, 7); g.ellipse(x + 30, y - 8, 36, 14, 0, 0, 7); g.fill(); }
+    g.fillStyle = '#CFC6E0'; g.beginPath(); g.ellipse(cx, gy + H * .15, W * .7, H * .12, 0, 0, 7); g.fill();
+    drawBeacon(g, cx, gy + H * .14, sc * .28, Math.floor(p * 5.99), T);
+    drawKid(g, cx - sc * .3, gy + H * .24, sc * .2, 'hajun', 'up', 0); drawKid(g, cx + sc * .3, gy + H * .24, sc * .2, 'hana', 'up', 0);
+    drawDragon(g, cx, gy + H * .2 + Math.sin(T * 2) * 4 * m, sc * .12, LOOKS.sol, T, { face: 1 });
+  } else {
+    sky('#1E2A4A', '#2F5A4A'); g.fillStyle = '#4E7A3A'; g.fillRect(0, gy, W, H);
+    const ps = sc * .08, px = W * .2, py = gy + H * .12;
+    const key = (x, y, s, txt) => { g.fillStyle = '#2C3566'; roundRectPath(g, x - s / 2, y - s / 2, s, s, s * .2); g.fill(); g.fillStyle = '#F4EFE2'; g.font = `${Math.round(s * .5)}px Jua, system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, x, y + 1); };
+    const blink = (Math.floor(st * 2) % 4);
+    key(px, py - ps * 1.1, ps, '▲'); key(px - ps * 1.1, py, ps, '◀'); key(px + ps * 1.1, py, ps, '▶'); key(px, py + ps * 1.1, ps, '▼');
+    g.fillStyle = blink === 1 ? '#FFD27A' : '#FFB547'; g.beginPath(); g.arc(px + ps * 3.1, py + ps * .3, ps * .75, 0, 7); g.fill();
+    g.fillStyle = '#3A2A10'; g.font = `${Math.round(ps * .7)}px Jua, system-ui, sans-serif`; g.fillText('A', px + ps * 3.1, py + ps * .32);
+    const bx = W * .72, by = gy - H * .02;
+    drawDragon(g, bx - sc * .16, by + sc * .1, sc * .17, LOOKS.sol, T, { face: 1 });
+    drawEnemy(g, 'bat', bx + sc * .16, by - sc * .08 + Math.sin(T * 3) * 6 * m, sc * .13, T);
+    const elx = W * .5, ely = H * .2, er = sc * .13, els = [['fire', 'forest'], ['water', 'fire'], ['forest', 'water']];
+    els.forEach(([a], k) => { const ang = -Math.PI / 2 + k * Math.PI * 2 / 3, x = elx + Math.cos(ang) * er, y = ely + Math.sin(ang) * er; g.fillStyle = EL[a].color; g.beginPath(); g.arc(x, y, sc * .045, 0, 7); g.fill(); g.fillStyle = '#1A1A2E'; g.font = `${Math.round(sc * .026)}px Jua, system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(EL[a].name, x, y + 1, sc * .085); });
+    g.strokeStyle = 'rgba(255,244,214,.8)'; g.lineWidth = 2; g.beginPath(); g.arc(elx, ely, er, 0, 7); g.stroke();
+  }
+  g.restore();
+  if (fadeIn < 1){ g.fillStyle = `rgba(8,10,24,${1 - fadeIn})`; g.fillRect(0, 0, W, H); }
+}
+
 /* ---------- test hooks (automated play on Linux) ---------- */
 window.__wow = {
-  get G(){ return G; }, get B(){ return B; }, get S(){ return S; }, MAPS, getMap, REGIONS, BOSSES, audio: AudioSys, TRACKS,
+  get G(){ return G; }, openIntro, closeIntro, get IN(){ return IN; }, get B(){ return B; }, get S(){ return S; }, MAPS, getMap, REGIONS, BOSSES, audio: AudioSys, TRACKS,
   fast(on){ TIME.fast = on; S.autoDialog = on; S.autoBattle = on; },
   newGame, enterMap, interact, randomBattle, bossEncounter, startBattle, avgLevel, owned, statsFor,
   async interactAt(x, y){ const o = objAt(S.map, x, y); if (o) await interact(o); return !!o; },
@@ -3646,6 +3771,7 @@ $('langBtn').onclick = () => { AudioSys.init(); AudioSys.sfx('select'); setLang(
 localizeData(); applyStatic();
 resize();
 showTitle();
+if (!store.get(INTRO_KEY, false)) openIntro();
 requestAnimationFrame(frame);
 
 // recorded voice lines are in Korean: play them only when Korean is selected
