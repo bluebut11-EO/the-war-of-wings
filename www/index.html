@@ -1555,9 +1555,11 @@ function drawBeacon(ctx, x, y, s, lit, t){
   ctx.fillStyle = 'rgba(10,10,30,.25)'; ctx.beginPath(); ctx.ellipse(0, 0, s * .5, s * .14, 0, 0, 7); ctx.fill();
   ctx.fillStyle = '#C9C1DA'; roundRectPath(ctx, -s * .42, -s * .3, s * .84, s * .3, 5); ctx.fill();
   ctx.fillStyle = '#E4DEEE'; ctx.beginPath(); ctx.moveTo(-s * .26, -s * .3); ctx.lineTo(-s * .16, -s * 1.5); ctx.lineTo(s * .16, -s * 1.5); ctx.lineTo(s * .26, -s * .3); ctx.closePath(); ctx.fill();
-  const cols = ['#5DBB4C', '#36B7E8', '#FF7A3D', '#B48CFF', '#FFD23F'];
+  const cols = ['#5DBB4C', '#36B7E8', '#FF7A3D', '#B48CFF', '#FFD23F', '#8E5BD6'];
+  const night = !!(G && G.flags && G.flags.ended);
   cols.forEach((c, i) => {
-    const on = i < lit; const yy = -s * .45 - i * s * .2;
+    const on = i < 5 ? i < lit : night; const yy = -s * .42 - i * s * .175;
+    if (i === 5 && !on){ ctx.fillStyle = '#2A2238'; ctx.beginPath(); ctx.moveTo(0, yy - s * .08); ctx.lineTo(s * .07, yy); ctx.lineTo(0, yy + s * .08); ctx.lineTo(-s * .07, yy); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#6E6488'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-s * .03, yy - s * .05); ctx.lineTo(s * .01, yy); ctx.lineTo(-s * .02, yy + s * .05); ctx.stroke(); return; }
     if (on){ ctx.shadowColor = c; ctx.shadowBlur = 12; }
     ctx.fillStyle = on ? c : '#9C94B0'; ctx.beginPath(); ctx.moveTo(0, yy - s * .08); ctx.lineTo(s * .07, yy); ctx.lineTo(0, yy + s * .08); ctx.lineTo(-s * .07, yy); ctx.closePath(); ctx.fill();
     ctx.shadowBlur = 0;
@@ -2573,7 +2575,9 @@ async function startBattle(opt){
   S.mode = 'battle'; setFieldUI(false); $('dlg').hidden = true; AudioSys.duck(false); $('bui').hidden = false;
   renderAllies(); renderKids(); setCmds([]);
   layoutBattle();
+  if (B.boss && !TIME.fast){ const be = B.enemies[0]; B.banner = { t: 0, life: 2.2, name: be.name, sub: tr('t.bossSub', EL[be.el].name) }; }
   await fade(false);
+  if (B.banner) await sleep(1300);
   const names = B.enemies.map(e => e.name);
   await blog(opt.intro || (B.boss ? tr('t.bossAppear', B.enemies[0].name) : tr('t.appear', [...new Set(names)].join(', '))), 900);
   if (B.tutorial) await blog(tr('b.1'), 1400);
@@ -2887,7 +2891,7 @@ async function chooseFor(a, idx){
     $('blog').textContent = tr('t.what', a.name);
     const p = await waitPick();
     if (p.t === 'kid'){ if (await kidFlow(p.who)) return { kidDone: true }; continue; }
-    if (p.t === 'attack'){ const tg = await pickTarget('enemy'); if (!tg) continue; return { type: 'attack', target: tg }; }
+    if (p.t === 'attack'){ B.aimEl = a.el; const tg = await pickTarget('enemy'); B.aimEl = null; if (!tg) continue; return { type: 'attack', target: tg }; }
     if (p.t === 'defend') return { type: 'defend' };
     if (p.t === 'run') return { run: true };
     if (p.t === 'back') return { back: true };
@@ -2901,7 +2905,7 @@ async function chooseFor(a, idx){
       if (q.t !== 'sk') continue;
       const s = q.s;
       let tg = null;
-      if (s.tgt === 'one'){ tg = await pickTarget('enemy'); if (!tg) continue; }
+      if (s.tgt === 'one'){ B.aimEl = s.el || null; tg = await pickTarget('enemy'); B.aimEl = null; if (!tg) continue; }
       if (s.tgt === 'ally'){ tg = await pickTarget('ally'); if (!tg) continue; }
       return { type: 'skill', skill: s, target: tg };
     }
@@ -3235,7 +3239,7 @@ async function handleLose(){
   closeDialog();
 }
 async function randomBattle(){
-  const enc = S.map.enc;
+  const enc = S.map.enc; if (!enc) return;
   let n = 1; const r = Math.random();
   if (r < .12) n = 3; else if (r < .45) n = 2;
   if (G.diff === 'easy') n = Math.min(n, 2);
