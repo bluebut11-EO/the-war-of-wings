@@ -148,5 +148,110 @@
       "sha12": "cbb80c82abd2",
       "label": "sol-calm"
     }
+  ],
+  "dragons_note": "Tribe partners and bosses. '<boss>-evil' is a SpriteCook edit of '<boss>' (same framing) for while the Hollow holds them. Game copies: www/media/art/dragon/ (400px) and www/media/art/face/ (256px).",
+  "dragons": [
+    {
+      "file": "dragons/sprig.png",
+      "asset_id": "3aeb43c4-86e6-45a7-8588-cd2ed4e983f1",
+      "sha12": "b7a6482f7738",
+      "label": "sprig"
+    },
+    {
+      "file": "dragons/ripple.png",
+      "asset_id": "da86af49-5b36-4627-943e-422bcefad8df",
+      "sha12": "d0eaeec2c82b",
+      "label": "ripple"
+    },
+    {
+      "file": "dragons/kindle.png",
+      "asset_id": "4b84b6e0-7d28-4c45-b341-0b3528d4b03e",
+      "sha12": "2cb8b23269ff",
+      "label": "kindle"
+    },
+    {
+      "file": "dragons/glint.png",
+      "asset_id": "08e2d964-478f-48dc-b15c-d10999367386",
+      "sha12": "a506be4a8eb0",
+      "label": "glint"
+    },
+    {
+      "file": "dragons/jolt.png",
+      "asset_id": "98f401b7-9cd5-4987-9938-c43b3ff2cf60",
+      "sha12": "4c39b34e1a48",
+      "label": "jolt"
+    },
+    {
+      "file": "dragons/thornroot.png",
+      "asset_id": "0fe64a15-2b2d-4ed4-8268-f7a5dd88d6b7",
+      "sha12": "9e5035be8714",
+      "label": "thornroot"
+    },
+    {
+      "file": "dragons/maelra.png",
+      "asset_id": "ed84caf1-42aa-4284-bde1-6197f3e9bc73",
+      "sha12": "d6a9989665dd",
+      "label": "maelra"
+    },
+    {
+      "file": "dragons/cindermaw.png",
+      "asset_id": "9cd5c782-1f9c-44ff-8c8b-f7a2dd6122d0",
+      "sha12": "812a442c56f0",
+      "label": "cindermaw"
+    },
+    {
+      "file": "dragons/vitrion.png",
+      "asset_id": "7b87cf47-1b72-4084-b9dc-c39af428adec",
+      "sha12": "cbd9d3228d24",
+      "label": "vitrion"
+    },
+    {
+      "file": "dragons/tempestra.png",
+      "asset_id": "f6b884d2-c7dc-4270-9e2e-f7cc33255e02",
+      "sha12": "7ab05b24cc21",
+      "label": "tempestra"
+    },
+    {
+      "file": "dragons/morg.png",
+      "asset_id": "a086f288-4461-4b26-af6b-cfc68df649fb",
+      "sha12": "793c83812538",
+      "label": "morg"
+    },
+    {
+      "file": "dragons/thornroot-evil.png",
+      "asset_id": "b3586df6-7376-49e5-98cf-ad9a8a6be1a1",
+      "sha12": "dc5ba6b3bedb",
+      "label": "thornroot-evil"
+    },
+    {
+      "file": "dragons/maelra-evil.png",
+      "asset_id": "f107edf9-54dc-4690-8568-e64d7dafd971",
+      "sha12": "0e26e7ec06e9",
+      "label": "maelra-evil"
+    },
+    {
+      "file": "dragons/cindermaw-evil.png",
+      "asset_id": "46b7ffb7-8295-4161-93f1-668dad51b3d4",
+      "sha12": "f9a43504c6a6",
+      "label": "cindermaw-evil"
+    },
+    {
+      "file": "dragons/vitrion-evil.png",
+      "asset_id": "d75288f1-e14a-48ea-a0cc-bb21decdf2f9",
+      "sha12": "985e23996bf7",
+      "label": "vitrion-evil"
+    },
+    {
+      "file": "dragons/tempestra-evil.png",
+      "asset_id": "c1f8c34b-ad8d-4a4b-bcfc-b54ecc9fa1de",
+      "sha12": "a358d928e4e1",
+      "label": "tempestra-evil"
+    },
+    {
+      "file": "dragons/morg-evil.png",
+      "asset_id": "8d5145fe-382d-4333-985c-3ae167de34d7",
+      "sha12": "32055f6ca727",
+      "label": "morg-evil"
+    }
   ]
 }
