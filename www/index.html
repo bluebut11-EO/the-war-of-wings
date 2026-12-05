@@ -1,3 +1,4 @@
+<html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>The War of Wings</title>
@@ -16,7 +17,7 @@
   --night: rgba(20,24,48,.93); --night-solid:#141830; --edge:#3B4A8C; --ink:#F4EFE2; --muted:#A9B2D6;
   --dawn:#FFB547; --dawn-deep:#D9861C; --coral:#FF6B57; --sky:#7FD3FF; --leaf:#7DDB6A;
   --f-title:"Cinzel","Times New Roman",serif;
-  --f-story:"Gowun Batang","Nanum Myeongjo","Apple SD Gothic Neo",serif;
+  --f-story:"Gowun Batang","Nanum Myeongjo","Apple SD Gothic Neo","Noto Serif KR",serif,system-ui,sans-serif;
   --f-ui:"Jua","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
   color-scheme: dark;
 }
@@ -46,6 +47,7 @@ button:focus-visible{outline:3px solid var(--dawn);outline-offset:2px}
 #title .logo .en{font-family:var(--f-title);font-weight:800;font-size:clamp(36px,9vw,72px);letter-spacing:.06em;line-height:1;
   background:linear-gradient(180deg,#FFF4D6 0%,#FFB547 60%,#D9861C 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 #title .logo .ko{font-family:var(--f-story);font-weight:700;font-size:20px;letter-spacing:.5em;margin-top:10px;color:#FFE9B8}
+html[lang=en] #title .logo .ko{font-size:16px;letter-spacing:.14em}
 #title .menu{display:flex;flex-direction:column;gap:12px;width:min(320px,100%)}
 #title .foot{font-size:12px;color:var(--muted);text-align:center}
 
@@ -180,19 +182,19 @@ button:focus-visible{outline:3px solid var(--dawn);outline-offset:2px}
   <canvas id="cv"></canvas>
 
   <div id="hud" class="gutter" hidden>
-    <div class="loc" id="locName">뒷산</div>
-    <div class="scales" id="scaleIcons" aria-label="모은 비늘"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="loc" id="locName"></div>
+    <div class="scales" id="scaleIcons" data-i18n-aria="aria.scales"><i></i><i></i><i></i><i></i><i></i></div>
     <span class="spacer"></span>
-    <button id="menuBtn" aria-label="메뉴"><svg viewBox="0 0 22 22"><rect x="3" y="4" width="16" height="3" rx="1.5" fill="#F4EFE2"/><rect x="3" y="10" width="16" height="3" rx="1.5" fill="#F4EFE2"/><rect x="3" y="16" width="16" height="3" rx="1.5" fill="#F4EFE2"/></svg></button>
+    <button id="menuBtn" data-i18n-aria="aria.menu"><svg viewBox="0 0 22 22"><rect x="3" y="4" width="16" height="3" rx="1.5" fill="#F4EFE2"/><rect x="3" y="10" width="16" height="3" rx="1.5" fill="#F4EFE2"/><rect x="3" y="16" width="16" height="3" rx="1.5" fill="#F4EFE2"/></svg></button>
   </div>
-  <div id="goal" hidden><b>목표</b><span id="goalText"></span></div>
+  <div id="goal" hidden><b data-i18n="ui.goal">Goal</b><span id="goalText"></span></div>
   <div id="pad" hidden>
-    <button class="u" data-d="up" aria-label="위"><svg viewBox="0 0 22 22"><path d="M11 5l7 10H4z" fill="#F4EFE2"/></svg></button>
-    <button class="l" data-d="left" aria-label="왼쪽"><svg viewBox="0 0 22 22"><path d="M5 11l10-7v14z" fill="#F4EFE2"/></svg></button>
-    <button class="r" data-d="right" aria-label="오른쪽"><svg viewBox="0 0 22 22"><path d="M17 11L7 4v14z" fill="#F4EFE2"/></svg></button>
-    <button class="d" data-d="down" aria-label="아래"><svg viewBox="0 0 22 22"><path d="M11 17l7-10H4z" fill="#F4EFE2"/></svg></button>
+    <button class="u" data-d="up" data-i18n-aria="aria.up"><svg viewBox="0 0 22 22"><path d="M11 5l7 10H4z" fill="#F4EFE2"/></svg></button>
+    <button class="l" data-d="left" data-i18n-aria="aria.left"><svg viewBox="0 0 22 22"><path d="M5 11l10-7v14z" fill="#F4EFE2"/></svg></button>
+    <button class="r" data-d="right" data-i18n-aria="aria.right"><svg viewBox="0 0 22 22"><path d="M17 11L7 4v14z" fill="#F4EFE2"/></svg></button>
+    <button class="d" data-d="down" data-i18n-aria="aria.down"><svg viewBox="0 0 22 22"><path d="M11 17l7-10H4z" fill="#F4EFE2"/></svg></button>
   </div>
-  <button id="aBtn" hidden aria-label="살펴보기">A</button>
+  <button id="aBtn" hidden data-i18n-aria="aria.look">A</button>
 
   <div id="toast" hidden></div>
 
@@ -221,13 +223,14 @@ button:focus-visible{outline:3px solid var(--dawn);outline-offset:2px}
     
     
     
-    <div class="logo"><div class="en">The War<br>of Wings</div><div class="ko">날개 전쟁</div></div>
+    <div class="logo"><div class="en">The War<br>of Wings</div><div class="ko" data-i18n="title.sub">Five Tribes · One Dawn Dragon</div></div>
     <div class="menu">
-      <button class="btn gold" id="newBtn">새로 시작</button>
-      <button class="btn" id="contBtn" hidden>이어하기</button>
-      <button class="btn" id="titleSound">소리 켜기</button>
+      <button class="btn gold" id="newBtn" data-i18n="ui.new">New Game</button>
+      <button class="btn" id="contBtn" hidden data-i18n="ui.cont">Continue</button>
+      <button class="btn" id="titleSound">Sound On</button>
+      <button class="btn" id="langBtn" lang="ko">한국어</button>
     </div>
-    <div class="foot">휴대폰은 화면의 버튼으로, 컴퓨터는 방향키와 스페이스로 움직여요</div>
+    <div class="foot" data-i18n="title.foot">Phone: use the on-screen buttons. Computer: arrow keys and Space.</div>
   </section>
 
   <section id="choose" class="screen gutter" hidden></section>
@@ -235,6 +238,7 @@ button:focus-visible{outline:3px solid var(--dawn);outline-offset:2px}
   <div id="fade"></div>
 </div>
 
+<script src="js/strings.js"></script>
 <script>
 (() => {
 /* Title art & motion: local media/ copy first, online copy second, drawn title if both fail. */
@@ -327,6 +331,17 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} },
   del(k){ try { localStorage.removeItem(k); } catch(e){} }
 };
+
+/* ---------------- Language: English by default, Korean selectable (never auto-switched) ---------------- */
+const STR = window.WOW_STR || { en: {}, ko: {} };
+let LANG = store.get('wow-lang', 'en') === 'ko' ? 'ko' : 'en';
+document.documentElement.lang = LANG;
+function tr(k, ...a){
+  let v = STR[LANG][k];
+  if (v === undefined) v = STR.en[k];
+  if (v === undefined) return k;
+  return typeof v === 'function' ? v(...a) : v;
+}
 
 /* ---------------- Audio ---------------- */
 const NOTE_IDX = { C:0, D:2, E:4, F:5, G:7, A:9, B:11 };
@@ -1205,7 +1220,7 @@ function tryGenerate(id, R, seed){
 function buildStatic(){
   const home = { id: 'home', theme: 'home', w: 20, h: 16, rows: HOME_ROWS.slice(), start: [10, 14],
     objs: [{ type: 'egg', x: 8, y: 3 }, { type: 'chest', x: 18, y: 4, id: 'home_c0' }],
-    exits: [{ x: 15, y: 1, to: 'hub', tx: 9, ty: 15, req: 'prologue_done', locked: '오래된 돌문이 굳게 닫혀 있다.' }],
+    exits: [{ x: 15, y: 1, to: 'hub', tx: 9, ty: 15, req: 'prologue_done', locked: ['lock.home'] }],
     enc: { pool: ['bat'], lv: [1, 2], rate: .08, req: 'sol' } };
   const hub = { id: 'hub', theme: 'hub', w: 20, h: 18, rows: HUB_ROWS.slice(), start: [9, 15],
     objs: [{ type: 'beacon', x: 9, y: 9 }, { type: 'npc', x: 9, y: 7, id: 'orwin' }, { type: 'npc', x: 5, y: 5, id: 'toby' }, { type: 'spring', x: 14, y: 5 }],
@@ -1213,7 +1228,7 @@ function buildStatic(){
   REGION_ORDER.forEach((rid, i) => {
     const R = REGIONS[rid];
     const req = i === 0 ? 'hub_intro' : 'scale' + i;
-    hub.exits.push({ x: R.gate[0], y: R.gate[1], to: rid, req, locked: i === 0 ? '오르윈과 먼저 이야기해 보자.' : '빛의 장막이 막고 있다. 비늘을 ' + i + '개 모으면 열린다.' });
+    hub.exits.push({ x: R.gate[0], y: R.gate[1], to: rid, req, locked: i === 0 ? ['lock.talk'] : ['lock.scales', i] });
   });
   return { home, hub };
 }
@@ -1228,14 +1243,6 @@ function getMap(id){
 }
 
 /* ---------- Orwin's hints by progress ---------- */
-const ORWIN_HINTS = [
-  '이끼숲 문은 북서쪽이란다. 빛의 샘에서 쉬는 것도 잊지 말고.',
-  '산호 해안 문은 북동쪽. 물 장로에겐 스프릭의 숲 기술이 잘 들을 게다.',
-  '잿불 화산은 동쪽 문이다. 리플의 물이 화산 대장의 불을 꺼 줄 거야.',
-  '수정 협곡은 남동쪽 문. 수정은 뜨거운 불에 녹는단다.',
-  '천둥 봉우리는 남서쪽 문. 번개는 수정이 빨아들이지.',
-  '다섯 비늘이 모두 모였구나! 서쪽 끝 공허의 틈으로 가거라. 모르그는 빛과 수정을 싫어한다.',
-];
 
 /* =========================================================
    Drawing: dragons, kids, NPCs, enemies, tiles, backgrounds
@@ -1976,7 +1983,8 @@ function drawBattleFG(ctx, theme, W, fh, t){
    ========================================================= */
 const cv = $('cv'), ctx = cv.getContext('2d');
 let VW = 0, VH = 0, DPR = 1, TS = 48;
-const KO = { hajun: '하준', hana: '하나' };
+const KO = { get hajun(){ return tr('kid.hajun'); }, get hana(){ return tr('kid.hana'); } };
+const kidName = w => KO[w];
 const DIFF = {
   easy:   { name: '아기용', sub: '쉬움 · 7세 이상', dmg: .6, hp: 1, enc: .6, gauge: 1.5, penalty: false, smart: false, desc: '적이 약하고, 져도 잃는 게 없어요.' },
   normal: { name: '날개용', sub: '보통 · 10세 이상', dmg: 1, hp: 1, enc: 1, gauge: 1, penalty: true, smart: false, desc: '알맞은 긴장감. 지면 코인 절반을 잃어요.' },
@@ -1990,7 +1998,7 @@ const S = {               // runtime
 };
 
 function hasBatchim(w){ const c = w.charCodeAt(w.length - 1); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 !== 0; }
-function josa(w, a, b){ return w + (hasBatchim(w) ? a : b); }
+function josa(w, a, b){ return LANG === 'ko' ? w + (hasBatchim(w) ? a : b) : w; }
 function fmt(s){
   if (!G) return s;
   return s.replace(/\{(L|O)(?:([^}\/]*)\/([^}]*))?\}/g, (m, w, a, b) => {
@@ -2034,20 +2042,18 @@ function toast(msg, ms = 2200){
 async function fade(on){ $('fade').classList.toggle('on', on); await sleep(380); }
 function setFieldUI(on){ $('hud').hidden = !on; $('pad').hidden = !on; $('aBtn').hidden = !on; $('goal').hidden = !on || !$('goalText').textContent; }
 /* ---------- short goals: always one clear next step on screen ---------- */
-const GOAL_PLACE = { forest: '이끼숲으로', coast: '산호 해안으로', volcano: '잿불 화산으로', crystal: '수정 협곡으로', thunder: '천둥 봉우리로', rift: '공허의 틈으로' };
-const GOAL_DIR = { forest: '북서쪽', coast: '북동쪽', volcano: '동쪽', crystal: '남동쪽', thunder: '남서쪽', rift: '서쪽' };
 function currentGoal(){
   if (!G) return '';
   const f = G.flags, here = S.map && S.map.id;
-  if (!f.sol) return '반짝이는 알 앞에서 A 누르기';
-  if (!f.prologue_done) return '그림자 박쥐 물리치기';
-  if (!f.hub_intro) return here === 'home' ? '언덕 위 빛나는 돌문으로 가기' : '오르윈과 이야기하기';
-  if (f.ended) return '자유 모험: 친구들을 만나러 가 보자';
+  if (!f.sol) return tr('goal.1');
+  if (!f.prologue_done) return tr('goal.2');
+  if (!f.hub_intro) return here === 'home' ? tr('goal.3') : tr('goal.4');
+  if (f.ended) return tr('goal.5');
   const rid = REGION_ORDER[Math.min(5, G.scales)], R = REGIONS[rid];
-  if (here !== rid) return `${GOAL_PLACE[rid]} · 등대 ${GOAL_DIR[rid]} 문`;
-  if (R.villager && !f['v_' + rid]) return `${R.villager.name}에게 이야기 듣기`;
-  if (R.partner && !f['p_' + rid]) return '길 위쪽에서 기다리는 아기 용 찾기';
-  return rid === 'rift' ? '가장 위에 있는 모르그에게 가기' : '가장 위의 장로를 깨우기';
+  if (here !== rid) return tr('t.goalGo', tr('gp.' + rid), tr('gd.' + rid));
+  if (R.villager && !f['v_' + rid]) return tr('t.goalTalk', R.villager.name);
+  if (R.partner && !f['p_' + rid]) return tr('goal.6');
+  return rid === 'rift' ? tr('goal.7') : tr('goal.8');
 }
 let lastGoal = null;
 function refreshGoal(){
@@ -2062,7 +2068,7 @@ function refreshGoal(){
 function updateHUD(){
   if (!G) return;
   const m = S.map; let name = '';
-  if (m.id === 'home') name = '프롤로그 · 뒷산'; else if (m.id === 'hub') name = '평화의 둥지'; else name = REGIONS[m.id].title + (G.flags['clear_' + m.id] ? ' ✓' : '');
+  if (m.id === 'home') name = tr('ui.1'); else if (m.id === 'hub') name = tr('ui.2'); else name = REGIONS[m.id].title + (G.flags['clear_' + m.id] ? ' ✓' : '');
   $('locName').textContent = name; refreshGoal();
   const cols = ['#5DBB4C', '#36B7E8', '#FF7A3D', '#B48CFF', '#FFD23F'];
   [...$('scaleIcons').children].forEach((el, i) => { el.style.background = i < G.scales ? cols[i] : '#3A4270'; el.style.boxShadow = i < G.scales ? '0 0 8px ' + cols[i] : 'none'; });
@@ -2074,14 +2080,14 @@ function speakerInfo(who){
   switch (who){
     case 'L': return { name: KO[G.leader], kid: G.leader };
     case 'O': return { name: KO[G.other], kid: G.other };
-    case 'sol': return { name: '솔', look: LOOKS.sol };
+    case 'sol': return { name: tr('n.sol'), look: LOOKS.sol };
     case 'partner': return R && R.partner ? { name: DRAGONS[R.partner].name, look: LOOKS[R.partner] } : { name: '' };
     case 'villager': return R && R.villager ? { name: R.villager.name, look: villagerLook(R) } : { name: '' };
     case 'boss': { const bid = (R && R.boss) || S.bossId; const b = BOSSES[bid]; return { name: b.name, look: b.look, evil: !(G.flags['clear_' + (R ? R.boss : '')] || S.bossCalm) }; }
-    case 'orwin': return { name: '오르윈', look: LOOKS.orwin };
+    case 'orwin': return { name: tr('n.orwin'), look: LOOKS.orwin };
     case 'hajun': case 'hana': return { name: KO[who], kid: who };
-    case 'morg': return { name: '모르그', look: BOSSES.morg.look, evil: false };
-    case 'toby': return { name: '토비', raccoon: true };
+    case 'morg': return { name: tr('n.morg'), look: BOSSES.morg.look, evil: false };
+    case 'toby': return { name: tr('n.toby'), raccoon: true };
     default: if (DRAGONS[who]) return { name: DRAGONS[who].name, look: LOOKS[DRAGONS[who].look] }; return { name: '', narr: true };
   }
 }
@@ -2228,14 +2234,14 @@ async function actionA(){
   const o = objAt(S.map, fx, fy);
   if (o && o.type !== 'spring'){ S.busy = true; setFieldUI(false); try { await interact(o); } finally { closeDialog(); S.busy = false; if (S.mode === 'field') setFieldUI(true); } return; }
   const ex = exitAt(S.map, fx, fy);
-  if (ex && ex.req && !G.flags[ex.req]){ toast(ex.locked); AudioSys.sfx('bump'); }
+  if (ex && ex.req && !G.flags[ex.req]){ toast(tr(...ex.locked)); AudioSys.sfx('bump'); }
 }
 
 function tryMove(dir){
   G.dir = dir;
   const [dx, dy] = DIRV[dir], nx = G.x + dx, ny = G.y + dy;
   const ex = exitAt(S.map, nx, ny);
-  if (ex && ex.req && !G.flags[ex.req]){ if (S.lastBump !== nx + ',' + ny){ toast(ex.locked); AudioSys.sfx('bump'); S.lastBump = nx + ',' + ny; } return; }
+  if (ex && ex.req && !G.flags[ex.req]){ if (S.lastBump !== nx + ',' + ny){ toast(tr(...ex.locked)); AudioSys.sfx('bump'); S.lastBump = nx + ',' + ny; } return; }
   if (!walkable(S.map, nx, ny)) return;
   S.lastBump = null;
   S.trail.unshift([nx, ny]); S.trail.length = 4;
@@ -2249,7 +2255,7 @@ async function arrive(){
   if (ex){ AudioSys.sfx('door'); S.busy = true; setFieldUI(false); await enterMap(ex.to, ex.tx, ex.ty); return; }
   const o = objAt(m, G.x, G.y);
   const k = m.id + ':' + G.x + ',' + G.y;
-  if (o && o.type === 'spring'){ if (S.lastSpringKey !== k){ S.lastSpringKey = k; healAll(); G.spring = { map: m.id, x: G.x, y: G.y }; save(); AudioSys.sfx('spring'); toast('빛의 샘: 모두 기운을 되찾았다! (자동 저장)'); } return; }
+  if (o && o.type === 'spring'){ if (S.lastSpringKey !== k){ S.lastSpringKey = k; healAll(); G.spring = { map: m.id, x: G.x, y: G.y }; save(); AudioSys.sfx('spring'); toast(tr('ui.3')); } return; }
   S.lastSpringKey = null;
   // boss / first meeting with the partner dragon trigger automatically when you step next to them
   for (const ob of m.objs){
@@ -2381,15 +2387,15 @@ function closeMenu(){ $('menu').hidden = true; S.busy = false; save(); if (S.mod
 function renderMenu(tab){
   const sh = $('menuSheet'); sh.innerHTML = '';
   const tabs = document.createElement('div'); tabs.className = 'tabs';
-  [['party', '동료'], ['bag', '가방'], ['lore', '기록'], ['settings', '설정']].forEach(([k, n]) => { const b = document.createElement('button'); b.textContent = n; b.className = tab === k ? 'on' : ''; b.onclick = () => { AudioSys.sfx('select'); renderMenu(k); }; tabs.appendChild(b); });
-  const cl = document.createElement('button'); cl.className = 'close'; cl.textContent = '닫기'; cl.onclick = closeMenu; tabs.appendChild(cl);
+  [['party', tr('ui.party')], ['bag', tr('ui.bag')], ['lore', tr('ui.lore')], ['settings', tr('ui.settings')]].forEach(([k, n]) => { const b = document.createElement('button'); b.textContent = n; b.className = tab === k ? 'on' : ''; b.onclick = () => { AudioSys.sfx('select'); renderMenu(k); }; tabs.appendChild(b); });
+  const cl = document.createElement('button'); cl.className = 'close'; cl.textContent = tr('ui.close'); cl.onclick = closeMenu; tabs.appendChild(cl);
   sh.appendChild(tabs);
   const coin = document.createElement('div'); coin.className = 'coins'; coin.style.marginBottom = '10px';
-  coin.textContent = `코인 ${G.coins}개 · 비늘 ${G.scales}/5 · 난이도 ${DIFF[G.diff].name}`; sh.appendChild(coin);
+  coin.textContent = tr('t.coinbar', G.coins, G.scales, DIFF[G.diff].name); sh.appendChild(coin);
   const list = document.createElement('div'); list.className = 'list'; sh.appendChild(list);
   if (tab === 'party'){
     const note = document.createElement('div'); note.className = 's'; note.style.cssText = 'font-size:13px;color:var(--muted);margin-bottom:4px';
-    note.textContent = '전투에는 금빛 테두리의 용 셋이 나가요. 버튼을 눌러 출전을 바꾸세요.'; list.appendChild(note);
+    note.textContent = tr('ui.4'); list.appendChild(note);
     const ids = [...G.active, ...owned().filter(id => !G.active.includes(id))];
     for (const id of ids){
       const p = G.party[id], d = DRAGONS[id], st = statsFor(id, p.lv);
@@ -2398,13 +2404,13 @@ function renderMenu(tab){
       const mid = document.createElement('div'); mid.style.minWidth = '0';
       mid.innerHTML = `<div class="t">${d.name} <span class="pill" style="background:${EL[d.el].color};color:#1A1A2E">${EL[d.el].name}</span><span class="pill">Lv ${p.lv}</span></div>
         <div class="bar"><i style="width:${p.hp / st.maxhp * 100}%"></i></div>
-        <div class="s">체력 ${p.hp}/${st.maxhp} · 공격 ${st.atk} · 방어 ${st.def} · 속도 ${st.spd}<br>기술: ${learned(id).map(s => s.n).join(', ')}${d.skills.find(s => s.lv > p.lv) ? ` · Lv ${d.skills.find(s => s.lv > p.lv).lv}에 ${d.skills.find(s => s.lv > p.lv).n}` : ''}<br>경험치 ${p.xp}/${xpNeed(p.lv)}</div>`;
+        <div class="s">${tr('t.stats', p.hp, st.maxhp, st.atk, st.def, st.spd)}<br>${tr('t.skills', learned(id).map(s => s.n).join(', '))}${d.skills.find(s => s.lv > p.lv) ? ' · ' + tr('t.nextSk', d.skills.find(s => s.lv > p.lv).lv, d.skills.find(s => s.lv > p.lv).n) : ''}<br>${tr('t.xp', p.xp, xpNeed(p.lv))}</div>`;
       row.appendChild(mid);
       const b = document.createElement('button'); b.className = 'btn' + (G.active.includes(id) ? ' gold' : '');
       b.style.minHeight = '40px'; b.style.fontSize = '14px';
-      b.textContent = G.active.includes(id) ? '출전 중' : '출전';
+      b.textContent = G.active.includes(id) ? tr('ui.5') : tr('ui.6');
       b.onclick = () => {
-        if (G.active.includes(id)){ if (G.active.length > 1){ G.active = G.active.filter(x => x !== id); } else { toast('한 마리는 꼭 출전해야 해요.'); return; } }
+        if (G.active.includes(id)){ if (G.active.length > 1){ G.active = G.active.filter(x => x !== id); } else { toast(tr('ui.7')); return; } }
         else { if (G.active.length >= 3) G.active.pop(); G.active.push(id); }
         AudioSys.sfx('confirm'); renderMenu('party');
       };
@@ -2412,36 +2418,40 @@ function renderMenu(tab){
     }
   } else if (tab === 'bag'){
     const keys = Object.keys(ITEMS).filter(k => G.items[k] > 0);
-    if (!keys.length){ const e = document.createElement('div'); e.className = 'opt'; e.textContent = '가방이 비었어요. 평화의 둥지의 토비에게서 살 수 있어요.'; list.appendChild(e); }
+    if (!keys.length){ const e = document.createElement('div'); e.className = 'opt'; e.textContent = tr('ui.8'); list.appendChild(e); }
     for (const k of keys){
       const it = ITEMS[k];
       const row = document.createElement('div'); row.className = 'opt';
       row.innerHTML = `<div><div class="t" style="font-size:17px">${it.name} ×${G.items[k]}</div><div class="s" style="font-size:13px;color:var(--muted)">${it.desc}</div></div>`;
-      const b = document.createElement('button'); b.className = 'btn'; b.textContent = '쓰기'; b.style.minHeight = '40px';
+      const b = document.createElement('button'); b.className = 'btn'; b.textContent = tr('ui.9'); b.style.minHeight = '40px';
       b.onclick = () => pickDragonFor(k);
       row.appendChild(b); list.appendChild(row);
     }
   } else if (tab === 'lore'){
     renderLore(list);
   } else {
-    const d = document.createElement('div'); d.className = 'opt'; d.innerHTML = '<div>난이도</div>';
+    const d = document.createElement('div'); d.className = 'opt'; d.innerHTML = tr('ui.10');
     const g = document.createElement('div'); g.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap';
     for (const k of Object.keys(DIFF)){ const b = document.createElement('button'); b.className = 'btn' + (G.diff === k ? ' gold' : ''); b.style.minHeight = '40px'; b.textContent = DIFF[k].name; b.onclick = () => { G.diff = k; AudioSys.sfx('confirm'); renderMenu('settings'); }; g.appendChild(b); }
     d.appendChild(g); list.appendChild(d);
-    const mk = (label, on, fn) => { const r = document.createElement('div'); r.className = 'opt'; r.innerHTML = `<div>${label}</div>`; const b = document.createElement('button'); b.className = 'btn' + (on ? ' gold' : ''); b.style.minHeight = '40px'; b.textContent = on ? '켜짐' : '꺼짐'; b.onclick = () => { fn(!on); renderMenu('settings'); }; r.appendChild(b); list.appendChild(r); };
+    const mk = (label, on, fn) => { const r = document.createElement('div'); r.className = 'opt'; r.innerHTML = `<div>${label}</div>`; const b = document.createElement('button'); b.className = 'btn' + (on ? ' gold' : ''); b.style.minHeight = '40px'; b.textContent = on ? tr('ui.on') : tr('ui.off'); b.onclick = () => { fn(!on); renderMenu('settings'); }; r.appendChild(b); list.appendChild(r); };
     const slider = (label, kind) => {
-      const r = document.createElement('div'); r.className = 'opt'; r.innerHTML = `<div>${label} 크기</div>`;
-      const inp = document.createElement('input'); inp.type = 'range'; inp.min = 0; inp.max = 100; inp.value = Math.round(AudioSys.vol[kind] * 100); inp.setAttribute('aria-label', label + ' 크기');
+      const r = document.createElement('div'); r.className = 'opt'; r.innerHTML = `<div>${tr('t.vol', label)}</div>`;
+      const inp = document.createElement('input'); inp.type = 'range'; inp.min = 0; inp.max = 100; inp.value = Math.round(AudioSys.vol[kind] * 100); inp.setAttribute('aria-label', tr('t.vol', label));
       inp.oninput = () => { AudioSys.init(); AudioSys.setVolume(kind, inp.value / 100); };
       inp.onchange = () => { if (kind === 's') AudioSys.sfx('confirm'); };
       r.appendChild(inp); list.appendChild(r);
     };
-    mk('배경음악', AudioSys.musicOn, v => { AudioSys.init(); AudioSys.setMusic(v); });
-    slider('배경음악', 'm');
-    mk('효과음', AudioSys.sfxOn, v => { AudioSys.init(); AudioSys.setSfx(v); AudioSys.sfx('confirm'); });
-    slider('효과음', 's');
-    const r = document.createElement('div'); r.className = 'opt'; r.innerHTML = '<div>저장하고 처음 화면으로</div>';
-    const b = document.createElement('button'); b.className = 'btn'; b.style.minHeight = '40px'; b.textContent = '나가기'; b.onclick = () => { save(); $('menu').hidden = true; S.busy = false; showTitle(); };
+    { const r = document.createElement('div'); r.className = 'opt'; r.innerHTML = `<div>${tr('ui.lang')}</div>`;
+      const bs = document.createElement('div'); bs.style.cssText = 'display:flex;gap:6px';
+      [['en', 'English'], ['ko', '한국어']].forEach(([l, n]) => { const b = document.createElement('button'); b.className = 'btn' + (LANG === l ? ' gold' : ''); b.style.minHeight = '40px'; b.lang = l; b.textContent = n; b.onclick = () => { setLang(l); renderMenu('settings'); }; bs.appendChild(b); });
+      r.appendChild(bs); list.appendChild(r); }
+    mk(tr('ui.music'), AudioSys.musicOn, v => { AudioSys.init(); AudioSys.setMusic(v); });
+    slider(tr('ui.music'), 'm');
+    mk(tr('ui.sfx'), AudioSys.sfxOn, v => { AudioSys.init(); AudioSys.setSfx(v); AudioSys.sfx('confirm'); });
+    slider(tr('ui.sfx'), 's');
+    const r = document.createElement('div'); r.className = 'opt'; r.innerHTML = tr('ui.11');
+    const b = document.createElement('button'); b.className = 'btn'; b.style.minHeight = '40px'; b.textContent = tr('ui.12'); b.onclick = () => { save(); $('menu').hidden = true; S.busy = false; showTitle(); };
     r.appendChild(b); list.appendChild(r);
   }
 }
@@ -2449,22 +2459,22 @@ function renderLore(list){
   const f = G.flags;
   const head = document.createElement('div'); head.className = 's'; head.style.cssText = 'font-size:13px;color:var(--muted)';
   const got = REGION_ORDER.filter(r => loreLevel(r) > 0).length;
-  head.textContent = `부족 이야기 ${got}/6 · 부족을 만나고 장로를 깨울수록 이야기가 채워져요.`; list.appendChild(head);
+  head.textContent = tr('t.loreHead', got); list.appendChild(head);
   // element chart: which element beats which
   const eg = document.createElement('div'); eg.className = 'elgrid';
   for (const k of ['fire', 'water', 'forest', 'crystal', 'bolt', 'light']){
     const d = document.createElement('div'); const pill = e => `<span class="pill" style="background:${EL[e].color};color:#1A1A2E">${EL[e].name}</span>`;
-    d.innerHTML = `${pill(k)} → ${STRONG[k].map(pill).join('')} 에 강해요`; eg.appendChild(d);
+    d.innerHTML = tr('t.strong', pill(k), STRONG[k].map(pill).join('')); eg.appendChild(d);
   }
   list.appendChild(eg);
   for (const rid of REGION_ORDER){
     const R = REGIONS[rid], lv = loreLevel(rid), L = R.lore;
     const card = document.createElement('div'); card.className = 'lore' + (lv ? '' : ' locked');
-    const name = lv ? `${R.tribe} 부족` : (rid === 'rift' ? '??? 부족' : '아직 만나지 않은 부족');
+    const name = lv ? tr('t.tribe', R.tribe) : (rid === 'rift' ? tr('ui.tribeUnknown') : tr('ui.tribeNotMet'));
     card.innerHTML = `<h4><span class="pill" style="background:${lv ? EL[L.el].color : '#3A4270'};color:#1A1A2E">${lv ? EL[L.el].name : '?'}</span>${name}</h4>`
-      + (lv >= 1 ? `<p><b>문화</b>${L.culture}</p>` : '<p>더 나아가면 알 수 있어요.</p>')
-      + (lv >= 2 ? `<p><b>무슨 일이</b>${L.conflict}</p>` : '')
-      + (lv >= 3 ? `<p><b>그 뒤로</b>${L.after}</p>` : '');
+      + (lv >= 1 ? `<p><b>${tr('ui.culture')}</b>${L.culture}</p>` : '<p>' + tr('ui.loreMore') + '</p>')
+      + (lv >= 2 ? `<p><b>${tr('ui.conflict')}</b>${L.conflict}</p>` : '')
+      + (lv >= 3 ? `<p><b>${tr('ui.after')}</b>${L.after}</p>` : '');
     list.appendChild(card);
   }
 }
@@ -2476,16 +2486,16 @@ function loreLevel(rid){
 function pickDragonFor(itemKey){
   const sh = $('menuSheet'); const list = sh.querySelector('.list'); list.innerHTML = '';
   const it = ITEMS[itemKey];
-  const head = document.createElement('div'); head.className = 'opt'; head.innerHTML = `<div>${it.name}: 누구에게 쓸까요?</div>`;
-  const back = document.createElement('button'); back.className = 'btn'; back.textContent = '뒤로'; back.style.minHeight = '40px'; back.onclick = () => renderMenu('bag'); head.appendChild(back); list.appendChild(head);
+  const head = document.createElement('div'); head.className = 'opt'; head.innerHTML = `<div>${tr('t.useOn', it.name)}</div>`;
+  const back = document.createElement('button'); back.className = 'btn'; back.textContent = tr('ui.back'); back.style.minHeight = '40px'; back.onclick = () => renderMenu('bag'); head.appendChild(back); list.appendChild(head);
   for (const id of owned()){
     const p = G.party[id], st = statsFor(id, p.lv);
     const ok = it.use === 'revive' ? p.hp <= 0 : it.use === 'heal' ? p.hp > 0 && p.hp < st.maxhp : p.hp > 0 && p.ep < 6;
     const row = document.createElement('div'); row.className = 'row';
     row.appendChild(headCanvas(id));
-    const mid = document.createElement('div'); mid.innerHTML = `<div class="t">${DRAGONS[id].name} Lv ${p.lv}</div><div class="bar"><i style="width:${p.hp / st.maxhp * 100}%"></i></div><div class="s">체력 ${p.hp}/${st.maxhp} · 기력 ${p.ep}/6</div>`;
+    const mid = document.createElement('div'); mid.innerHTML = `<div class="t">${DRAGONS[id].name} Lv ${p.lv}</div><div class="bar"><i style="width:${p.hp / st.maxhp * 100}%"></i></div><div class="s">${tr('t.hpep', p.hp, st.maxhp, p.ep)}</div>`;
     row.appendChild(mid);
-    const b = document.createElement('button'); b.className = 'btn gold'; b.textContent = '주기'; b.style.minHeight = '40px'; b.disabled = !ok;
+    const b = document.createElement('button'); b.className = 'btn gold'; b.textContent = tr('ui.13'); b.style.minHeight = '40px'; b.disabled = !ok;
     b.onclick = () => { applyItemField(itemKey, id); renderMenu('bag'); };
     row.appendChild(b); list.appendChild(row);
   }
@@ -2495,7 +2505,7 @@ function applyItemField(k, id){
   if (it.use === 'heal') p.hp = Math.min(st.maxhp, p.hp + Math.round(st.maxhp * it.pow));
   if (it.use === 'revive') p.hp = Math.round(st.maxhp * it.pow);
   if (it.use === 'ep') p.ep = 6;
-  G.items[k]--; AudioSys.sfx('heal'); toast(`${DRAGONS[id].name}에게 ${josa(it.name, '을', '를')} 주었다.`);
+  G.items[k]--; AudioSys.sfx('heal'); toast(tr('t.gave', DRAGONS[id].name, it.name));
 }
 
 /* ---------- shop ---------- */
@@ -2505,16 +2515,16 @@ function openShop(){
     const draw = () => {
       const sh = $('shopSheet'); sh.innerHTML = '';
       const top = document.createElement('div'); top.className = 'tabs';
-      top.innerHTML = `<div class="coins" style="align-self:center">토비네 가게 · 코인 ${G.coins}개</div>`;
-      const cl = document.createElement('button'); cl.className = 'close btn'; cl.style.minHeight = '40px'; cl.textContent = '닫기';
+      top.innerHTML = `<div class="coins" style="align-self:center">${tr('t.shop', G.coins)}</div>`;
+      const cl = document.createElement('button'); cl.className = 'close btn'; cl.style.minHeight = '40px'; cl.textContent = tr('ui.close');
       cl.onclick = () => { $('shop').hidden = true; save(); AudioSys.sfx('cancel'); res(); };
       top.appendChild(cl); sh.appendChild(top);
       const list = document.createElement('div'); list.className = 'list'; sh.appendChild(list);
       for (const k of Object.keys(ITEMS)){
         const it = ITEMS[k];
         const row = document.createElement('div'); row.className = 'opt';
-        row.innerHTML = `<div><div style="font-size:17px">${it.name} <span class="pill">가진 개수 ${G.items[k] || 0}</span></div><div style="font-size:13px;color:var(--muted)">${it.desc}</div></div>`;
-        const b = document.createElement('button'); b.className = 'btn gold'; b.style.minHeight = '40px'; b.textContent = `${it.price}코인`; b.disabled = G.coins < it.price;
+        row.innerHTML = `<div><div style="font-size:17px">${it.name} <span class="pill">${tr('t.have', G.items[k] || 0)}</span></div><div style="font-size:13px;color:var(--muted)">${it.desc}</div></div>`;
+        const b = document.createElement('button'); b.className = 'btn gold'; b.style.minHeight = '40px'; b.textContent = tr('t.price', it.price); b.disabled = G.coins < it.price;
         b.onclick = () => { G.coins -= it.price; G.items[k] = (G.items[k] || 0) + 1; AudioSys.sfx('coin'); draw(); };
         row.appendChild(b); list.appendChild(row);
       }
@@ -2565,14 +2575,14 @@ async function startBattle(opt){
   layoutBattle();
   await fade(false);
   const names = B.enemies.map(e => e.name);
-  await blog(opt.intro || (B.boss ? `${josa(B.enemies[0].name, '이', '가')} 앞을 막아섰다!` : `${josa([...new Set(names)].join(', '), '이', '가')} 나타났다!`), 900);
-  if (B.tutorial) await blog('용마다 행동을 고른 뒤, 아이 버튼이 빛나면 눌러 보세요!', 1400);
+  await blog(opt.intro || (B.boss ? tr('t.bossAppear', B.enemies[0].name) : tr('t.appear', [...new Set(names)].join(', '))), 900);
+  if (B.tutorial) await blog(tr('b.1'), 1400);
 
   while (!B.result){
     const plan = await playerPhase();
     if (plan === 'run'){
-      if (Math.random() < .8){ AudioSys.sfx('miss'); await blog('무사히 도망쳤다!', 700); B.result = 'run'; break; }
-      await blog('도망치지 못했다!', 700);
+      if (Math.random() < .8){ AudioSys.sfx('miss'); await blog(tr('b.2'), 700); B.result = 'run'; break; }
+      await blog(tr('b.3'), 700);
       await runRound(new Map());
     } else await runRound(plan);
   }
@@ -2793,7 +2803,7 @@ function renderAllies(){
   for (const a of B.allies){
     const d = document.createElement('div'); d.className = 'ally' + (B.cur === a ? ' turn' : '') + (a.hp <= 0 ? ' down' : '');
     const eps = '★ ' + a.ep + '/' + a.maxep;
-    d.innerHTML = `<div class="n">${a.name} <span style="color:var(--muted);font-size:12px">Lv${a.lv}</span>${a.buffs.stun > 0 ? ' <span style="color:#FFE14A">마비</span>' : ''}</div><div class="hp"><i style="width:${Math.max(0, a.hp / a.maxhp * 100)}%;background:${a.hp / a.maxhp > .5 ? '#7DDB6A' : a.hp / a.maxhp > .25 ? '#FFB547' : '#FF6B57'}"></i></div><div class="nums"><span>${a.hp <= 0 ? '기절' : a.hp + '/' + a.maxhp}</span><span class="ep" title="기력">${eps}</span></div>`;
+    d.innerHTML = `<div class="n">${a.name} <span style="color:var(--muted);font-size:12px">Lv${a.lv}</span>${a.buffs.stun > 0 ? ' <span style="color:#FFE14A">' + tr('b.paraS') + '</span>' : ''}</div><div class="hp"><i style="width:${Math.max(0, a.hp / a.maxhp * 100)}%;background:${a.hp / a.maxhp > .5 ? '#7DDB6A' : a.hp / a.maxhp > .25 ? '#FFB547' : '#FF6B57'}"></i></div><div class="nums"><span>${a.hp <= 0 ? tr('b.ko') : a.hp + '/' + a.maxhp}</span><span class="ep" title="${tr('ui.ep')}">${eps}</span></div>`;
     box.appendChild(d);
   }
 }
@@ -2867,14 +2877,14 @@ async function chooseFor(a, idx){
   for (;;){
     const first = idx === 0;
     setCmds([
-      { label: '공격', el: a.el, v: { t: 'attack' }, gold: true },
-      { label: '기술', v: { t: 'skill' } },
-      { label: '방어', v: { t: 'defend' } },
-      { label: '가방', v: { t: 'item' } },
-      first ? (B.canRun ? { label: '도망', v: { t: 'run' } } : { blank: true }) : { label: '뒤로', v: { t: 'back' }, back: true },
-      { label: '자동', sub: '알아서', v: { t: 'auto' } },
+      { label: tr('b.4'), el: a.el, v: { t: 'attack' }, gold: true },
+      { label: tr('b.5'), v: { t: 'skill' } },
+      { label: tr('b.6'), v: { t: 'defend' } },
+      { label: tr('ui.bag'), v: { t: 'item' } },
+      first ? (B.canRun ? { label: tr('b.7'), v: { t: 'run' } } : { blank: true }) : { label: tr('ui.back'), v: { t: 'back' }, back: true },
+      { label: tr('b.8'), sub: tr('b.9'), v: { t: 'auto' } },
     ]);
-    $('blog').textContent = `${josa(a.name, '은', '는')} 무엇을 할까?`;
+    $('blog').textContent = tr('t.what', a.name);
     const p = await waitPick();
     if (p.t === 'kid'){ if (await kidFlow(p.who)) return { kidDone: true }; continue; }
     if (p.t === 'attack'){ const tg = await pickTarget('enemy'); if (!tg) continue; return { type: 'attack', target: tg }; }
@@ -2884,7 +2894,7 @@ async function chooseFor(a, idx){
     if (p.t === 'auto') return { auto: true };
     if (p.t === 'skill'){
       const sks = learned(a.id);
-      setCmds([...sks.map(s => ({ label: s.n, sub: `★${s.ep}`, el: s.el, disabled: a.ep < s.ep, v: { t: 'sk', s } })), { label: '뒤로', v: { t: 'back' }, back: true }]);
+      setCmds([...sks.map(s => ({ label: s.n, sub: `★${s.ep}`, el: s.el, disabled: a.ep < s.ep, v: { t: 'sk', s } })), { label: tr('ui.back'), v: { t: 'back' }, back: true }]);
       $('blog').textContent = sks.map(s => `${s.n}: ${skillDesc(s)}`).join('  ·  ');
       const q = await waitPick();
       if (q.t === 'kid'){ if (await kidFlow(q.who)) return { kidDone: true }; continue; }
@@ -2897,8 +2907,8 @@ async function chooseFor(a, idx){
     }
     if (p.t === 'item'){
       const keys = Object.keys(ITEMS).filter(k => G.items[k] > 0);
-      setCmds([...keys.map(k => ({ label: ITEMS[k].name, sub: '×' + G.items[k], v: { t: 'it', k } })), { label: '뒤로', v: { t: 'back' }, back: true }]);
-      $('blog').textContent = keys.length ? '무엇을 쓸까?' : '가방이 비었어요.';
+      setCmds([...keys.map(k => ({ label: ITEMS[k].name, sub: '×' + G.items[k], v: { t: 'it', k } })), { label: tr('ui.back'), v: { t: 'back' }, back: true }]);
+      $('blog').textContent = keys.length ? tr('b.10') : tr('b.11');
       const q = await waitPick();
       if (q.t !== 'it') continue;
       const tg = await pickTarget(ITEMS[q.k].use === 'revive' ? 'fainted' : 'ally');
@@ -2908,17 +2918,17 @@ async function chooseFor(a, idx){
   }
 }
 function skillDesc(s){
-  if (s.type === 'heal') return '한 용 회복'; if (s.type === 'healAll') return '모두 회복'; if (s.type === 'shield') return '모두 받는 피해 감소';
-  if (s.type === 'rage') return '자기 공격력 상승'; if (s.type === 'stun') return '적 하나를 멈춤';
-  return (s.tgt === 'all' ? '적 전체 ' : '') + EL[s.el].name + ' 공격';
+  if (s.type === 'heal') return tr('b.12'); if (s.type === 'healAll') return tr('b.13'); if (s.type === 'shield') return tr('b.14');
+  if (s.type === 'rage') return tr('b.15'); if (s.type === 'stun') return tr('b.16');
+  return tr('t.elAtk', EL[s.el].name, s.tgt === 'all');
 }
 async function pickTarget(kind){
   const pool = kind === 'enemy' ? B.enemies.filter(alive) : kind === 'fainted' ? B.allies.filter(a => a.hp <= 0) : B.allies.filter(alive);
-  if (!pool.length){ await blog(kind === 'fainted' ? '기절한 용이 없어요.' : '대상이 없어요.', 600); return null; }
+  if (!pool.length){ await blog(kind === 'fainted' ? tr('b.17') : tr('b.18'), 600); return null; }
   if (pool.length === 1 && kind === 'enemy') return pool[0];
   B.targeting = kind;
-  setCmds([...pool.map(u => ({ label: u.name, sub: kind === 'enemy' ? `${Math.round(u.hp / u.maxhp * 100)}%` : `${u.hp}/${u.maxhp}`, el: u.el, v: { t: 'target', u } })), { label: '뒤로', v: { t: 'back' }, back: true }]);
-  $('blog').textContent = kind === 'enemy' ? '누구를 노릴까? (화면을 눌러도 돼요)' : '누구에게 쓸까?';
+  setCmds([...pool.map(u => ({ label: u.name, sub: kind === 'enemy' ? `${Math.round(u.hp / u.maxhp * 100)}%` : `${u.hp}/${u.maxhp}`, el: u.el, v: { t: 'target', u } })), { label: tr('ui.back'), v: { t: 'back' }, back: true }]);
+  $('blog').textContent = kind === 'enemy' ? tr('b.19') : tr('b.20');
   const p = await waitPick();
   B.targeting = null;
   return p.t === 'target' ? p.u : null;
@@ -2927,8 +2937,8 @@ async function kidFlow(who){
   const sks = kidSkillsOf(who);
   let sk = sks[0];
   if (sks.length > 1){
-    setCmds([...sks.map(s => ({ label: s.n, sub: s.desc, v: { t: 'ks', s }, gold: true })), { label: '뒤로', v: { t: 'back' }, back: true }]);
-    $('blog').textContent = `${KO[who]}의 힘을 골라요.`;
+    setCmds([...sks.map(s => ({ label: s.n, sub: s.desc, v: { t: 'ks', s }, gold: true })), { label: tr('ui.back'), v: { t: 'back' }, back: true }]);
+    $('blog').textContent = tr('t.kidPower', kidName(who));
     const p = await waitPick();
     if (p.t !== 'ks') return false;
     sk = p.s;
@@ -2942,15 +2952,15 @@ async function useKid(who, sk){
   B.fx.push({ kind: 'kid', who, name: sk.n, t: 0, life: TIME.fast ? .01 : 1.3 });
   AudioSys.sfx(who === 'hajun' ? 'hajun' : 'hana');
   await sleep(700);
-  if (sk.id === 'courage'){ B.allies.filter(alive).forEach(a => { a.buffs.atk = 3; burstAt(a, '#FF6B57', 10); }); await blog('용기가 솟는다! 모든 용의 공격력이 올랐다!'); }
-  if (sk.id === 'shield'){ B.allies.filter(alive).forEach(a => { a.buffs.guard = 2; B.fx.push({ kind: 'ring', x: a.x, y: a.y, r: a.size, c: '#7FD3FF', t: 0, life: .7 }); }); await blog('든든한 방패! 받는 피해가 절반이 된다!'); }
+  if (sk.id === 'courage'){ B.allies.filter(alive).forEach(a => { a.buffs.atk = 3; burstAt(a, '#FF6B57', 10); }); await blog(tr('b.21')); }
+  if (sk.id === 'shield'){ B.allies.filter(alive).forEach(a => { a.buffs.guard = 2; B.fx.push({ kind: 'ring', x: a.x, y: a.y, r: a.size, c: '#7FD3FF', t: 0, life: .7 }); }); await blog(tr('b.22')); }
   if (sk.id === 'song'){
-    for (const a of B.allies){ if (a.hp <= 0){ a.hp = Math.round(a.maxhp * .4); floatText(a, '일어났다!', '#7DDB6A'); } else { const h = Math.round(a.maxhp * .4); a.hp = Math.min(a.maxhp, a.hp + h); floatText(a, '+' + h, '#7DDB6A'); } burstAt(a, '#B6FFB0', 10, true); }
-    await blog('치유의 노래가 울려 퍼진다!');
+    for (const a of B.allies){ if (a.hp <= 0){ a.hp = Math.round(a.maxhp * .4); floatText(a, tr('b.up'), '#7DDB6A'); } else { const h = Math.round(a.maxhp * .4); a.hp = Math.min(a.maxhp, a.hp + h); floatText(a, '+' + h, '#7DDB6A'); } burstAt(a, '#B6FFB0', 10, true); }
+    await blog(tr('b.23'));
   }
   if (sk.id === 'flute'){
-    for (const e of B.enemies.filter(alive)){ if (!e.boss || Math.random() < .5){ e.buffs.stun = e.acted ? 2 : 1; floatText(e, '멈춤!', '#FFE14A'); } else floatText(e, '버텼다', '#A9B2D6'); }
-    AudioSys.sfx('stun'); await blog('반짝 피리 소리에 적들이 멈칫했다!');
+    for (const e of B.enemies.filter(alive)){ if (!e.boss || Math.random() < .5){ e.buffs.stun = e.acted ? 2 : 1; floatText(e, tr('b.stop'), '#FFE14A'); } else floatText(e, tr('b.24'), '#A9B2D6'); }
+    AudioSys.sfx('stun'); await blog(tr('b.25'));
   }
   renderAllies(); renderKids();
 }
@@ -2986,7 +2996,7 @@ function aiKid(){
 
 /* ---------- round execution ---------- */
 function idleCmds(){
-  if (B.auto && !S.autoBattle){ setCmds([{ label: '자동 끄기', sub: '다음 차례부터', v: { t: 'autooff' }, gold: true }]); B.resolver = () => { B.auto = false; setCmds([]); }; }
+  if (B.auto && !S.autoBattle){ setCmds([{ label: tr('b.26'), sub: tr('b.27'), v: { t: 'autooff' }, gold: true }]); B.resolver = () => { B.auto = false; setCmds([]); }; }
   else setCmds([]);
 }
 async function runRound(plan){
@@ -2999,7 +3009,7 @@ async function runRound(plan){
   for (const act of acts){
     if (B.result) break;
     const u = act.actor; if (!alive(u)) continue;
-    if (u.buffs.stun > 0 && act.type !== 'defend'){ await blog(`${josa(u.name, '은', '는')} 몸이 굳어 움직이지 못한다!`, 600); u.acted = true; continue; }
+    if (u.buffs.stun > 0 && act.type !== 'defend'){ await blog(tr('t.frozen', u.name), 600); u.acted = true; continue; }
     if (act.type === 'enemy') await enemyAction(u); else await allyAction(u, act);
     u.acted = true;
     renderAllies(); renderKids();
@@ -3041,13 +3051,13 @@ async function hurt(u, r, el){
   AudioSys.sfx(r.mult > 1 || r.crit ? 'crit' : r.mult < 1 ? 'weak' : 'hit');
   floatText(u, String(r.dmg), u.side === 'enemy' ? '#FFFFFF' : '#FF8A7A', r.mult > 1 || r.crit);
   if (u.side === 'ally') gainGauge(6);
-  if (r.mult > 1) B.texts.push({ x: u.x, y: u.y - u.size * .75, txt: '효과 최고!', c: '#FFB547', t: 0, life: 1.1 });
-  else if (r.mult < 1) B.texts.push({ x: u.x, y: u.y - u.size * .75, txt: '별로 안 통해...', c: '#A9B2D6', t: 0, life: 1.1 });
-  if (r.crit) B.texts.push({ x: u.x, y: u.y - u.size * .95, txt: '급소!', c: '#FF6B57', t: 0, life: 1 });
+  if (r.mult > 1) B.texts.push({ x: u.x, y: u.y - u.size * .75, txt: tr('b.28'), c: '#FFB547', t: 0, life: 1.1 });
+  else if (r.mult < 1) B.texts.push({ x: u.x, y: u.y - u.size * .75, txt: tr('b.29'), c: '#A9B2D6', t: 0, life: 1.1 });
+  if (r.crit) B.texts.push({ x: u.x, y: u.y - u.size * .95, txt: tr('b.30'), c: '#FF6B57', t: 0, life: 1 });
   if (u.hp <= 0){
     await sleep(250);
-    if (u.side === 'ally'){ AudioSys.sfx('faint'); await blog(`${josa(u.name, '이', '가')} 기절했다...`, 600); }
-    else { burstAt(u, '#B48CFF', 18); await blog(`${u.name}의 그림자가 걷혔다!`, 500); }
+    if (u.side === 'ally'){ AudioSys.sfx('faint'); await blog(tr('t.faint', u.name), 600); }
+    else { burstAt(u, '#B48CFF', 18); await blog(tr('t.cleansed', u.name), 500); }
   }
   if (u.boss && u.kind === 'morg') await morgPhase(u);
 }
@@ -3061,11 +3071,11 @@ async function shootAt(a, t, el){
   burstAt(t, c, 12, el === 'light' || el === 'crystal');
 }
 async function allyAction(a, act){
-  if (act.type === 'defend'){ a.guardRound = true; AudioSys.sfx('defend'); await blog(`${josa(a.name, '은', '는')} 몸을 웅크려 방어한다.`, 450); return; }
+  if (act.type === 'defend'){ a.guardRound = true; AudioSys.sfx('defend'); await blog(tr('t.defend', a.name), 450); return; }
   gainGauge(10);
   if (act.type === 'attack'){
     const t = retarget(act.target); if (!t) return;
-    $('blog').textContent = `${a.name}의 공격!`;
+    $('blog').textContent = tr('t.attack', a.name);
     focusCam(t); AudioSys.sfx('whoosh');
     await tween(a, (t.x - a.x) * .35, (t.y - a.y) * .35, 300);
     await hurt(t, calcDmg(a, t, 1, a.el), a.el);
@@ -3073,32 +3083,32 @@ async function allyAction(a, act){
   }
   if (act.type === 'item'){
     const it = ITEMS[act.key];
-    if (!(G.items[act.key] > 0)){ await blog('가방에 남은 게 없었다!', 500); return; }
+    if (!(G.items[act.key] > 0)){ await blog(tr('b.31'), 500); return; }
     const t = act.target;
-    if (it.use === 'revive' && t.hp > 0){ await blog(`${josa(t.name, '은', '는')} 이미 깨어 있다.`, 500); return; }
-    if (it.use !== 'revive' && t.hp <= 0){ await blog(`${josa(t.name, '은', '는')} 기절해 있어서 먹을 수 없다.`, 500); return; }
+    if (it.use === 'revive' && t.hp > 0){ await blog(tr('t.awake', t.name), 500); return; }
+    if (it.use !== 'revive' && t.hp <= 0){ await blog(tr('t.cantEat', t.name), 500); return; }
     G.items[act.key]--;
     if (it.use === 'heal'){ const h = Math.min(t.maxhp - t.hp, Math.round(t.maxhp * it.pow)); t.hp += h; floatText(t, '+' + h, '#7DDB6A'); }
-    if (it.use === 'revive'){ t.hp = Math.round(t.maxhp * it.pow); floatText(t, '일어났다!', '#7DDB6A'); }
-    if (it.use === 'ep'){ t.ep = t.maxep; floatText(t, '기력 가득!', '#FFB547'); }
+    if (it.use === 'revive'){ t.hp = Math.round(t.maxhp * it.pow); floatText(t, tr('b.up'), '#7DDB6A'); }
+    if (it.use === 'ep'){ t.ep = t.maxep; floatText(t, tr('b.32'), '#FFB547'); }
     AudioSys.sfx('heal'); burstAt(t, '#B6FFB0', 10, true);
-    await blog(`${josa(a.name, '이', '가')} ${t.name}에게 ${josa(it.name, '을', '를')} 건넸다.`, 600); return;
+    await blog(tr('t.handed', a.name, t.name, it.name), 600); return;
   }
   // skill
   const s = act.skill;
   if (a.ep < s.ep){ act.type = 'attack'; return allyAction(a, act); }
   a.ep -= s.ep;
-  $('blog').textContent = `${a.name}의 ${s.n}!`;
+  $('blog').textContent = tr('t.uses', a.name, s.n);
   if (s.type === 'heal'){ const t = act.target && alive(act.target) ? act.target : B.allies.filter(alive).sort((x, y) => x.hp / x.maxhp - y.hp / y.maxhp)[0]; const h = Math.min(t.maxhp - t.hp, Math.round(t.maxhp * s.pow)); t.hp += h; AudioSys.sfx('heal'); burstAt(t, '#FFE08A', 12, true); floatText(t, '+' + h, '#7DDB6A'); await sleep(500); return; }
   if (s.type === 'healAll'){ AudioSys.sfx('heal'); for (const t of B.allies.filter(alive)){ const h = Math.min(t.maxhp - t.hp, Math.round(t.maxhp * s.pow)); t.hp += h; burstAt(t, '#B6FFB0', 8, true); floatText(t, '+' + h, '#7DDB6A'); } await sleep(550); return; }
-  if (s.type === 'shield'){ AudioSys.sfx('defend'); for (const t of B.allies.filter(alive)){ t.buffs.guard = 2; B.fx.push({ kind: 'ring', x: t.x, y: t.y, r: t.size, c: EL[a.el].color, t: 0, life: .7 }); } await blog('모두 받는 피해가 줄어든다!', 550); return; }
-  if (s.type === 'rage'){ AudioSys.sfx('buff'); a.buffs.atk = 3; burstAt(a, '#FF7A3D', 14); await blog(`${a.name}의 몸이 뜨겁게 달아올랐다!`, 550); return; }
+  if (s.type === 'shield'){ AudioSys.sfx('defend'); for (const t of B.allies.filter(alive)){ t.buffs.guard = 2; B.fx.push({ kind: 'ring', x: t.x, y: t.y, r: t.size, c: EL[a.el].color, t: 0, life: .7 }); } await blog(tr('b.33'), 550); return; }
+  if (s.type === 'rage'){ AudioSys.sfx('buff'); a.buffs.atk = 3; burstAt(a, '#FF7A3D', 14); await blog(tr('t.heat', a.name), 550); return; }
   if (s.type === 'stun'){
     const t = retarget(act.target); if (!t) return;
     await shootAt(a, t, 'bolt');
     const ch = t.boss ? s.pow * .5 : s.pow;
-    if (Math.random() < ch){ t.buffs.stun = t.acted ? 2 : 1; AudioSys.sfx('stun'); floatText(t, '마비!', '#FFE14A'); await blog(`${josa(t.name, '이', '가')} 찌릿찌릿 마비됐다!`, 550); }
-    else { floatText(t, '빗나감', '#A9B2D6'); await blog(`${josa(t.name, '은', '는')} 버텨 냈다.`, 450); }
+    if (Math.random() < ch){ t.buffs.stun = t.acted ? 2 : 1; AudioSys.sfx('stun'); floatText(t, tr('b.para'), '#FFE14A'); await blog(tr('t.zapped', t.name), 550); }
+    else { floatText(t, tr('b.miss'), '#A9B2D6'); await blog(tr('t.resist', t.name), 450); }
     return;
   }
   if (s.tgt === 'all'){
@@ -3126,34 +3136,34 @@ async function enemyAction(e){
     const mv = e.moves, r = Math.random(), al = B.allies.filter(alive);
     const special = mv[2];
     if (r < .22){
-      if (special.type === 'regen' && e.hp < e.maxhp * .75){ const h = Math.round(e.maxhp * special.pow); e.hp = Math.min(e.maxhp, e.hp + h); AudioSys.sfx('heal'); floatText(e, '+' + h, '#7DDB6A'); await blog(`${e.name}의 ${special.n}! 체력을 되찾았다.`, 650); return; }
-      if (special.type === 'rage' && e.buffs.atk <= 0){ e.buffs.atk = 2; AudioSys.sfx('roar'); burstAt(e, '#FF7A3D', 16); await blog(`${josa(e.name, '이', '가')} 분노에 휩싸였다!`, 650); return; }
-      if (special.type === 'guard' && e.buffs.guard <= 0){ e.buffs.guard = 2; AudioSys.sfx('crystal'); B.fx.push({ kind: 'ring', x: e.x, y: e.y, r: e.size, c: '#D6B8FF', t: 0, life: .8 }); await blog(`${e.name}의 ${special.n}! 단단해졌다.`, 650); return; }
-      if (special.type === 'stunOne'){ AudioSys.sfx('bolt'); B.fx.push({ kind: 'bolt', x: t.x, y: t.y, c: '#FFD23F', t: 0, life: .35 }); await sleep(300); if (Math.random() < .6){ t.buffs.stun = t.acted ? 2 : 1; floatText(t, '마비!', '#FFE14A'); await blog(`${josa(t.name, '이', '가')} ${special.n}에 걸렸다!`, 600); } else await blog(`${josa(t.name, '은', '는')} 그물을 피했다!`, 500); return; }
-      if (special.type === 'summon' && B.enemies.filter(alive).length < 3){ AudioSys.sfx('shadow'); for (let i = 0; i < 2 && B.enemies.filter(alive).length < 3; i++) B.enemies.push(makeEnemyUnit('eye', e.lv - 3, false)); B.enemies = B.enemies.filter(x => alive(x) || x.boss); layoutBattle(); await blog(`${josa(e.name, '이', '가')} 그림자를 불러냈다!`, 700); return; }
+      if (special.type === 'regen' && e.hp < e.maxhp * .75){ const h = Math.round(e.maxhp * special.pow); e.hp = Math.min(e.maxhp, e.hp + h); AudioSys.sfx('heal'); floatText(e, '+' + h, '#7DDB6A'); await blog(tr('t.regen', e.name, special.n), 650); return; }
+      if (special.type === 'rage' && e.buffs.atk <= 0){ e.buffs.atk = 2; AudioSys.sfx('roar'); burstAt(e, '#FF7A3D', 16); await blog(tr('t.rage', e.name), 650); return; }
+      if (special.type === 'guard' && e.buffs.guard <= 0){ e.buffs.guard = 2; AudioSys.sfx('crystal'); B.fx.push({ kind: 'ring', x: e.x, y: e.y, r: e.size, c: '#D6B8FF', t: 0, life: .8 }); await blog(tr('t.guard', e.name, special.n), 650); return; }
+      if (special.type === 'stunOne'){ AudioSys.sfx('bolt'); B.fx.push({ kind: 'bolt', x: t.x, y: t.y, c: '#FFD23F', t: 0, life: .35 }); await sleep(300); if (Math.random() < .6){ t.buffs.stun = t.acted ? 2 : 1; floatText(t, tr('b.para'), '#FFE14A'); await blog(tr('t.caught', t.name, special.n), 600); } else await blog(tr('t.dodgeNet', t.name), 500); return; }
+      if (special.type === 'summon' && B.enemies.filter(alive).length < 3){ AudioSys.sfx('shadow'); for (let i = 0; i < 2 && B.enemies.filter(alive).length < 3; i++) B.enemies.push(makeEnemyUnit('eye', e.lv - 3, false)); B.enemies = B.enemies.filter(x => alive(x) || x.boss); layoutBattle(); await blog(tr('t.summon', e.name), 700); return; }
     }
     if (r < .52 && al.length > 1){
-      const m = mv[1]; $('blog').textContent = `${e.name}의 ${m.n}!`;
+      const m = mv[1]; $('blog').textContent = tr('t.uses', e.name, m.n);
       AudioSys.sfx(EL[e.el].sfx); B.flash = .2; await tween(e, -20, 0, 260);
       for (const a of al){ await hurt(a, calcDmg(e, a, m.pow, e.el), e.el); }
       await sleep(250); return;
     }
-    const m = mv[0]; $('blog').textContent = `${e.name}의 ${m.n}!`;
+    const m = mv[0]; $('blog').textContent = tr('t.uses', e.name, m.n);
     focusCam(t); await tween(e, (t.x - e.x) * .3, (t.y - e.y) * .3, 320);
     await shootAt(e, t, e.el); await hurt(t, calcDmg(e, t, m.pow, e.el), e.el); focusCam(null); await sleep(250); return;
   }
   const r = Math.random();
   if (e.special && r < e.special.chance){
-    $('blog').textContent = `${e.name}의 ${e.special.n}!`;
+    $('blog').textContent = tr('t.uses', e.name, e.special.n);
     await shootAt(e, t, e.el);
-    if (Math.random() < .55){ t.buffs.stun = t.acted ? 2 : 1; AudioSys.sfx('stun'); floatText(t, '멈춤!', '#FFE14A'); await blog(`${josa(t.name, '이', '가')} 잠시 움직일 수 없게 됐다!`, 600); }
-    else await blog(`${josa(t.name, '은', '는')} 정신을 차렸다!`, 450);
+    if (Math.random() < .55){ t.buffs.stun = t.acted ? 2 : 1; AudioSys.sfx('stun'); floatText(t, tr('b.stop'), '#FFE14A'); await blog(tr('t.stunned', t.name), 600); }
+    else await blog(tr('t.recover', t.name), 450);
     return;
   }
   const strong = r < .35;
-  $('blog').textContent = strong ? `${e.name}의 강한 공격!` : `${e.name}의 공격!`;
+  $('blog').textContent = strong ? tr('t.strongAtk', e.name) : tr('t.attack', e.name);
   focusCam(t); AudioSys.sfx('whoosh'); await tween(e, (t.x - e.x) * .35, (t.y - e.y) * .35, 300);
-  if (Math.random() < .05){ AudioSys.sfx('miss'); floatText(t, '피했다!', '#9FE6FF'); await sleep(300); return; }
+  if (Math.random() < .05){ AudioSys.sfx('miss'); floatText(t, tr('b.34'), '#9FE6FF'); await sleep(300); return; }
   await hurt(t, calcDmg(e, t, strong ? 1.3 : 1, e.el), e.el);
   focusCam(null); await sleep(220);
 }
@@ -3162,13 +3172,13 @@ async function morgPhase(u){
   const r = u.hp / u.maxhp;
   if (B.phase === 1 && r < .66){
     B.phase = 2; AudioSys.sfx('roar'); B.flash = .5;
-    await blog('모르그: 크르르... 그림자들아, 나와라!', 1100);
+    await blog(tr('b.35'), 1100);
     for (let i = 0; i < 2; i++) B.enemies.push(makeEnemyUnit('eye', u.lv - 3, false));
     B.enemies = B.enemies.filter(x => alive(x) || x.boss); layoutBattle();
   } else if (B.phase === 2 && r < .33){
     B.phase = 3; AudioSys.sfx('roar'); B.flash = .7; u.atkMul = 1.15; u.extraAct = true;
     u.look = Object.assign({}, u.look, { body: '#1A1028', eye: '#FF3A9A', mem: '#6A2AA8' });
-    await blog('모르그: 아직이다! 마지막 어둠을 보여 주마! (두 번씩 움직인다)', 1300);
+    await blog(tr('b.36'), 1300);
   }
 }
 
@@ -3185,7 +3195,7 @@ async function finishBattle(){
     let xp = 0, coins = 0;
     for (const e of B.enemies){ xp += Math.round(6 + e.lv * 4.5) * (e.boss ? 6 : 1); coins += (3 + e.lv * 2) * (e.boss ? 5 : 1); }
     G.coins += coins;
-    await blog(`승리! 경험치 ${xp}, 코인 ${coins}개를 얻었다.`, 1100);
+    await blog(tr('t.win', xp, coins), 1100);
     const inBattle = new Set(B.allies.map(a => a.id));
     for (const id of owned()){
       const p = G.party[id];
@@ -3198,15 +3208,15 @@ async function finishBattle(){
         AudioSys.sfx('levelup');
         Clips.play('go');
         const u = B.allies.find(a => a.id === id); if (u){ u.lv = p.lv; burstAt(u, '#FFE08A', 16, true); floatText(u, 'Lv UP!', '#FFE08A', true); renderAllies(); }
-        await blog(`${DRAGONS[id].name}의 레벨이 올랐다! (Lv ${p.lv})`, 900);
+        await blog(tr('t.lvup', DRAGONS[id].name, p.lv), 900);
         const nw = DRAGONS[id].skills.find(s => s.lv === p.lv);
-        if (nw) await blog(`${josa(DRAGONS[id].name, '이', '가')} 새 기술 「${nw.n}」${hasBatchim(nw.n) ? '을' : '를'} 배웠다!`, 1100);
+        if (nw) await blog(tr('t.learn', DRAGONS[id].name, nw.n), 1100);
       }
     }
   } else if (res === 'lose'){
     AudioSys.sfx('lose'); AudioSys.stop();
     Clips.play('no', { force: true });
-    await blog('모두 기절하고 말았다...', 1200);
+    await blog(tr('b.37'), 1200);
   }
   await fade(true);
   $('bui').hidden = true; B.on = false; S.mode = 'field';
@@ -3221,7 +3231,7 @@ async function handleLose(){
   const sp = G.spring || { map: S.map.id, x: S.map.start[0], y: S.map.start[1] };
   await enterMap(sp.map, sp.x, sp.y, { noFade: true });
   await fade(false);
-  await say([['L', pen ? `빛의 샘에서 정신을 차렸다... 코인 ${lost}개를 잃어버렸어.` : '빛의 샘에서 정신을 차렸다. 다시 힘을 내 보자!'], ['sol', '괜찮아. 우리 다시 해 보자!']]);
+  await say([['L', pen ? tr('t.lost', lost) : tr('b.wake')], ['sol', tr('b.again')]]);
   closeDialog();
 }
 async function randomBattle(){
@@ -3245,32 +3255,32 @@ async function onEnterMap(m){
     G.flags.home_intro = true;
     S.busy = true; setFieldUI(false);
     await say([
-      ['narr', '가을 저녁, 집 뒷산. 낙엽이 바스락거린다.'],
-      ['L', '{O}! 저기 좀 봐. 단풍나무 근처에서 뭔가 반짝여!'],
-      ['O', '정말이네... 가 보자, {L}!'],
-      ['narr', '방향 버튼으로 움직이고, 반짝이는 것 앞에서 A 버튼을 눌러 살펴보자.'],
+      ['narr', tr('s.1')],
+      ['L', tr('s.2')],
+      ['O', tr('s.3')],
+      ['narr', tr('s.4')],
     ]);
     closeDialog(); S.busy = false; setFieldUI(true); save();
   }
   if (m.id === 'hub' && !G.flags.hub_intro){
     S.busy = true; setFieldUI(false);
     await say([
-      ['narr', '구름 위에 떠 있는 하얀 섬. 한가운데에 보석이 박힌 등대가 서 있다.'],
-      ['hana', '어? 보석 자리가 여섯 개야. 그런데 하나는 깨져서 까매.'],
-      ['orwin', '오호... 사람 아이들이 새벽용을 데려왔구나. 백 년 만의 일이야.'],
-      ['orwin', '나는 오르윈. 여기는 평화의 둥지란다. 옛날엔 다섯 용 부족이 이곳에서 함께 회의를 했지.'],
-      ['orwin', '그런데 할로우라는 그림자가 두려움과 남 탓을 먹고 자라더니, 부족 장로들의 눈을 흐리게 만들었어. 그 뒤로 100년째 전쟁이란다.'],
-      ['hana', '그럼 저 까만 보석 자리는요?'],
-      ['orwin', '...그건 오래된 이야기란다. 언젠가 알게 될 게다.'],
-      ['orwin', '장로들을 깨우면 "약속의 비늘"을 줄 게다. 비늘 다섯 개로 이 등대를 밝히면 할로우를 몰아낼 수 있어.'],
-      ['L', '우리가 할게요! 솔이랑 같이요.'],
-      ['sol', '나도 할 수 있어!'],
-      ['orwin', '용감하구나. 첫 문은 북서쪽, 이끼숲으로 이어진단다. 너구리 상인 토비에게 열매를 챙기고, 빛의 샘에서 쉬어 가렴.'],
-      ['narr', '오르윈이 회복 열매 2개를 주었다.'],
+      ['narr', tr('s.5')],
+      ['hana', tr('s.6')],
+      ['orwin', tr('s.7')],
+      ['orwin', tr('s.8')],
+      ['orwin', tr('s.9')],
+      ['hana', tr('s.10')],
+      ['orwin', tr('s.11')],
+      ['orwin', tr('s.12')],
+      ['L', tr('s.13')],
+      ['sol', tr('s.14')],
+      ['orwin', tr('s.15')],
+      ['narr', tr('s.16')],
     ]);
     G.items.berry = (G.items.berry || 0) + 2;
     G.flags.hub_intro = true; G.spring = { map: 'hub', x: 14, y: 6 };
-    closeDialog(); S.busy = false; setFieldUI(true); toast('이끼숲 문이 열렸다!'); AudioSys.sfx('door'); save();
+    closeDialog(); S.busy = false; setFieldUI(true); toast(tr('s.17')); AudioSys.sfx('door'); save();
   }
   const R = REGIONS[m.id];
   if (R && !G.flags['intro_' + m.id]){
@@ -3286,31 +3296,31 @@ async function interact(o){
   if (o.type === 'egg') return hatchEgg();
   if (o.type === 'chest') return openChest(o);
   if (o.type === 'beacon'){
-    if (G.scales >= 5) await say([['narr', '다섯 빛이 모두 켜졌다! 서쪽 끝 공허의 틈으로 가는 문이 열려 있다.']]);
-    else await say([['narr', `등대 보석 ${G.scales}/5개에 불이 켜져 있다. 비늘을 모으면 다음 문이 열린다.`]]);
+    if (G.scales >= 5) await say([['narr', tr('s.18')]]);
+    else await say([['narr', tr('t.beacon', G.scales)]]);
     return;
   }
   if (o.type === 'boss') return bossEncounter(o);
   if (o.type === 'npc'){
     if (o.id === 'orwin' && m.id === 'hub'){
-      if (G.flags.ended) await say([['orwin', '평화가 찾아왔구나. 다섯 부족이 매일 이곳에서 이야기꽃을 피운단다. 언제든 놀러 오렴.']]);
-      else await say([['orwin', ORWIN_HINTS[Math.min(5, G.scales)]]]);
+      if (G.flags.ended) await say([['orwin', tr('s.19')]]);
+      else await say([['orwin', tr('hint.' + Math.min(5, G.scales))]]);
       return;
     }
     if (o.id === 'orwin' && m.id === 'rift'){
       await say(R.pLines);
       healAll(); AudioSys.sfx('spring'); G.spring = { map: 'rift', x: G.x, y: G.y };
-      await say([['narr', '모두 기운을 되찾았다! (자동 저장)']]); save();
+      await say([['narr', tr('s.20')]]); save();
       return;
     }
     if (o.id === 'toby'){
-      await say([['toby', G.flags.met_toby ? '또 왔구나! 오늘은 뭘 줄까?' : '어서 와, 꼬마 손님들! 토비네 떠돌이 가게야. 코인만 있으면 뭐든 팔지!']]);
+      await say([['toby', G.flags.met_toby ? tr('s.21') : tr('s.22')]]);
       G.flags.met_toby = true; closeDialog();
       await openShop();
       return;
     }
     if (o.id === 'villager'){
-      if (G.flags['clear_' + m.id]) await say([['villager', '고마워! 우리 부족도 이제 다른 부족과 이야기해 보기로 했어.']]);
+      if (G.flags['clear_' + m.id]) await say([['villager', tr('s.23')]]);
       else if (G.flags['v_' + m.id]) await say([R.vLines[R.vLines.length - 1]]);
       else {
         G.flags['v_' + m.id] = true; await say(R.vLines);
@@ -3333,44 +3343,44 @@ async function partnerTalk(R, m){
   if (R.partner && !G.party[R.partner]){
     joinDragon(R.partner, Math.max(avgLevel(), R.enc.lv[0]));
     AudioSys.sfx('join');
-    await say([['narr', `${josa(DRAGONS[R.partner].name, '이', '가')} 동료가 되었다!${G.active.includes(R.partner) ? '' : ' (메뉴의 동료 탭에서 출전시킬 수 있어요)'}`]]);
+    await say([['narr', tr('t.joined', DRAGONS[R.partner].name) + (G.active.includes(R.partner) ? '' : ' ' + tr('ui.joinHint'))]]);
     save();
   }
 }
 const CHEST_LOOT = [{ item: 'berry', n: 2 }, { coins: 40 }, { item: 'cookie', n: 1 }, { item: 'honey', n: 1 }, { item: 'bigberry', n: 1 }, { coins: 60 }];
 async function openChest(o){
-  if (G.chests[o.id]){ await say([['narr', '빈 상자다.']]); return; }
+  if (G.chests[o.id]){ await say([['narr', tr('s.24')]]); return; }
   G.chests[o.id] = true;
   const idx = Math.floor(hash2(o.x, o.y, o.id.length) * CHEST_LOOT.length);
   const L = CHEST_LOOT[idx]; const ch = (REGIONS[S.map.id] || { ch: 0 }).ch;
   AudioSys.sfx('chest');
-  if (L.coins){ const c = L.coins + ch * 15; G.coins += c; await say([['narr', `상자를 열었다! 코인 ${c}개를 찾았다.`]]); }
-  else { G.items[L.item] = (G.items[L.item] || 0) + L.n; await say([['narr', `상자를 열었다! ${ITEMS[L.item].name} ${L.n}개를 찾았다.`]]); }
+  if (L.coins){ const c = L.coins + ch * 15; G.coins += c; await say([['narr', tr('t.chestCoins', c)]]); }
+  else { G.items[L.item] = (G.items[L.item] || 0) + L.n; await say([['narr', tr('t.chestItem', ITEMS[L.item].name, L.n)]]); }
   save();
 }
 
 async function hatchEgg(){
-  await say([['narr', '무지개빛 알이 따뜻하게 빛나고 있다.'], ['O', '알... 인가? 꼭 숨 쉬는 것 같아.']]);
+  await say([['narr', tr('s.25')], ['O', tr('s.26')]]);
   AudioSys.sfx('crack'); await sleep(700);
-  await say([['narr', '톡, 톡... 알에 금이 가더니, 작은 날개가 쏙 나왔다!'], ['sol', '삐익! ...안녕?'], ['L', '용이야! 진짜 아기 용이야!'], ['O', '아침 해처럼 빛나니까... 솔! 솔이라고 부르자.'], ['sol', '솔! 솔 좋아!']]);
-  joinDragon('sol', 1); G.flags.sol = true; AudioSys.sfx('join'); toast('솔이 동료가 되었다!');
-  await say([['narr', '그때, 나무 그림자 속에서 검은 박쥐들이 튀어나왔다!'], ['sol', '저 그림자들... 나를 쫓아왔어!'], ['hajun', '하나야, 내 뒤에 있어!'], ['hana', '나도 할 수 있어! 솔은 내가 지킬 거야!'], ['L', '솔, 우리가 같이 있어! 힘내!']]);
+  await say([['narr', tr('s.27')], ['sol', tr('s.28')], ['L', tr('s.29')], ['O', tr('s.30')], ['sol', tr('s.31')]]);
+  joinDragon('sol', 1); G.flags.sol = true; AudioSys.sfx('join'); toast(tr('s.32'));
+  await say([['narr', tr('s.33')], ['sol', tr('s.34')], ['hajun', tr('s.35')], ['hana', tr('s.36')], ['L', tr('s.37')]]);
   closeDialog();
   for (;;){
     const res = await startBattle({ enemies: [{ kind: 'bat', lv: 1 }, { kind: 'bat', lv: 1 }], canRun: false, tutorial: true, gauge: 60 });
     await fade(false);
     if (res === 'win') break;
-    healAll(); await say([['O', '괜찮아, 다시 해 보자! 이번엔 내 힘도 써 봐!']]); closeDialog();
+    healAll(); await say([['O', tr('s.38')]]); closeDialog();
   }
   await say([
-    ['sol', '저 그림자는 할로우야. 내가 태어난 곳, 하늘섬 벨로라를 조금씩 먹어 치우고 있어.'],
-    ['sol', '...알 속에 있을 때 누가 자장가를 불러 줬어. 그런데 그게 누군지 기억이 안 나.'],
-    ['narr', '언덕 위 오래된 돌문이 환하게 빛나기 시작했다.'],
-    ['O', '{L}, 솔을 집에 데려다주자!'],
-    ['L', '응! 같이 가자, 솔!'],
+    ['sol', tr('s.39')],
+    ['sol', tr('s.40')],
+    ['narr', tr('s.41')],
+    ['O', tr('s.42')],
+    ['L', tr('s.43')],
   ]);
   G.flags.prologue_done = true; G.spring = { map: 'home', x: 10, y: 14 }; healAll(); save();
-  toast('언덕 위 돌문이 열렸다!'); AudioSys.sfx('door');
+  toast(tr('s.44')); AudioSys.sfx('door');
 }
 
 async function bossEncounter(o){
@@ -3388,54 +3398,54 @@ async function bossEncounter(o){
   if (R.partner && !G.party[R.partner]){
     joinDragon(R.partner, Math.max(avgLevel(), BOSSES[o.id].lv - 1));
     AudioSys.sfx('join');
-    await say([['narr', `${josa(DRAGONS[R.partner].name, '이', '가')} 동료가 되었다!${G.active.includes(R.partner) ? '' : ' (메뉴의 동료 탭에서 출전시킬 수 있어요)'}`]]);
+    await say([['narr', tr('t.joined', DRAGONS[R.partner].name) + (G.active.includes(R.partner) ? '' : ' ' + tr('ui.joinHint'))]]);
   }
   G.scales++; G.flags['scale' + G.scales] = true;
   AudioSys.sfx('scale');
-  await say([['narr', `${R.scale}을 얻었다! (${G.scales}/5)`]]);
-  if (G.scales === 3) await say([['narr', '하준과 하나의 마음이 더 단단해졌다! 새 힘: 든든한 방패, 반짝 피리'], ['L', '{O}, 우리도 강해진 것 같아!']]);
+  await say([['narr', tr('t.gotScale', R.scale, G.scales)]]);
+  if (G.scales === 3) await say([['narr', tr('s.45')], ['L', tr('s.46')]]);
   healAll(); closeDialog(); save();
   S.busy = true;
   await enterMap('hub', R.hubPos[0], R.hubPos[1]);
   S.busy = true; setFieldUI(false);
   AudioSys.sfx('scale');
-  await say([['narr', `평화의 등대에 ${G.scales}번째 빛이 켜졌다!`], ['orwin', ORWIN_HINTS[G.scales]]]);
+  await say([['narr', tr('t.lit', G.scales)], ['orwin', tr('hint.' + G.scales)]]);
   closeDialog(); S.busy = false; setFieldUI(true);
-  toast(G.scales >= 5 ? '공허의 틈으로 가는 문이 열렸다!' : '새 문이 열렸다!');
+  toast(G.scales >= 5 ? tr('s.47') : tr('s.48'));
   G.spring = { map: 'hub', x: 14, y: 6 }; save();
 }
 
 async function morgReveal(){
   AudioSys.play('rift'); AudioSys.setIntensity(0);
   await say([
-    ['morg', '...그 날개. 너, 그 알에서 태어났구나.'],
-    ['sol', '이 목소리... 알 속에서 듣던 자장가 목소리야!'],
-    ['morg', '백 년 동안 이 어둠 속에서 너를 품었다. 내 하나뿐인 동생.'],
-    ['morg', '외로움이 그림자가 되어 나를 삼키기 시작했을 때, 너만은 지키고 싶어서 사람의 땅에 숨겼지.'],
-    ['morg', '그런데 내 그림자가 너를 찾아 거기까지 쫓아갔구나. 미안하다.'],
-    ['sol', '...형!'],
+    ['morg', tr('s.49')],
+    ['sol', tr('s.50')],
+    ['morg', tr('s.51')],
+    ['morg', tr('s.52')],
+    ['morg', tr('s.53')],
+    ['sol', tr('s.54')],
   ]);
-  const i = await ask('narr', '모르그에게 뭐라고 할까?', ['같이 집에 가자고 말한다', '왜 그랬는지 묻는다']);
-  if (i === 1) await say([['L', '왜 다른 부족들까지 싸우게 만들었어요?'], ['morg', '...내가 느낀 외로움을 그들도 느끼길 바랐다. 그런데 그럴수록 나는 더 어두워지기만 했지.']]);
+  const i = await ask('narr', tr('s.55'), [tr('s.56'), tr('s.57')]);
+  if (i === 1) await say([['L', tr('s.58')], ['morg', tr('s.59')]]);
   await say([
-    ['hajun', '하나야, 네가 말해 줘. 너는 마음을 잘 알잖아.'],
-    ['hana', '솔의 형님. 그동안 외로웠죠? 이제 혼자 아니에요. 솔도 있고, 우리도 있어요.'],
-    ['orwin', '모르그... 아니, 모르겐. 밤빛 부족 말로 "새벽"이란 뜻이지.'],
-    ['orwin', '미안하다, 모르겐. 백 년 전 그날, 우리는 진실 대신 쉬운 남 탓을 골랐다.'],
-    ['narr', '다섯 장로가 하나씩 고개를 숙였다. 그러자 공허의 틈에 처음으로 색이 번져 나갔다.'],
-    ['morg', '...사과를 받는 건 처음이구나. 그림자가... 가벼워진다.'],
+    ['hajun', tr('s.60')],
+    ['hana', tr('s.61')],
+    ['orwin', tr('s.62')],
+    ['orwin', tr('s.63')],
+    ['narr', tr('s.64')],
+    ['morg', tr('s.65')],
   ]);
 }
 async function ending(){
   G.flags.clear_rift = true; G.flags.ended = true;
   await say([
-    ['narr', '평화의 등대에 여섯째 빛, 밤의 빛이 다시 켜졌다.'],
-    ['orwin', '보았니? 여섯 부족이 같은 하늘을 날고 있구나. 백 년 만의 일이야.'],
-    ['sol', '{L}, {O}... 나 여기 남을래. 형이랑 같이 밤빛 부족의 집을 다시 지을 거야.'],
-    ['hana', '솔... 정말 보고 싶을 거야.'],
-    ['hajun', '잘됐다, 솔. 형이랑 꼭 붙어 있어. 나도 하나랑 꼭 붙어 있을게.'],
-    ['sol', '이 비늘을 가져가. 비늘이 빛나면 언제든 다시 만날 수 있어!'],
-    ['L', '약속이야, 솔!'],
+    ['narr', tr('s.66')],
+    ['orwin', tr('s.67')],
+    ['sol', tr('s.68')],
+    ['hana', tr('s.69')],
+    ['hajun', tr('s.70')],
+    ['sol', tr('s.71')],
+    ['L', tr('s.72')],
   ]);
   closeDialog();
   G.map = 'hub'; G.x = 9; G.y = 11; G.spring = { map: 'hub', x: 14, y: 6 }; save();
@@ -3445,10 +3455,10 @@ async function ending(){
   const el = $('ending'); el.hidden = false;
   const mins = Math.round(G.time / 60);
   el.innerHTML = `<div class="en">The War of Wings</div>
-    <div class="story">${fmt('평화의 등대에 여섯 빛이 켜지고, 백 년 동안 이어진 날개 전쟁이 끝났습니다.<br>모스백, 타이드핀, 엠버클로, 글래스윙, 스톰혼, 그리고 돌아온 밤빛 부족은 이제 평화의 둥지에서 함께 회의를 엽니다.<br><br>전쟁은 누군가의 잘못을 남에게 덮어씌운 날 시작됐고, 서로에게 미안하다고 말한 날 끝났습니다.<br><br>{L과/와} {O}의 주머니에는 지금도 따뜻하게 빛나는 비늘 하나가 들어 있습니다.')}</div>
-    <div class="stats"><div><b>${mins}분</b><span>모험한 시간</span></div><div><b>${G.stats.wins}번</b><span>이긴 전투</span></div><div><b>Lv ${avgLevel()}</b><span>용들의 평균 레벨</span></div></div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="btn gold" id="endHub">평화의 둥지로 돌아가기</button><button class="btn" id="endTitle">처음 화면으로</button></div>
-    <div class="foot" style="font-size:12px;color:var(--muted)">기획·제작: Claude와 함께 · 원작 Wings of Fire에서 분위기만 빌려 온 창작 이야기</div>`;
+    <div class="story">${fmt(tr('s.73'))}</div>
+    <div class="stats"><div><b>${tr('t.mins', mins)}</b><span>${tr('ui.playTime')}</span></div><div><b>${G.stats.wins}</b><span>${tr('ui.wins')}</span></div><div><b>Lv ${avgLevel()}</b><span>${tr('ui.avgLv')}</span></div></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="btn gold" id="endHub">${tr('ui.endHub')}</button><button class="btn" id="endTitle">${tr('ui.toTitle')}</button></div>
+    <div class="foot" style="font-size:12px;color:var(--muted)">${tr('ui.credit')}</div>`;
   await fade(false);
   $('endHub').onclick = async () => { el.hidden = true; await enterMap('hub', 9, 11); };
   $('endTitle').onclick = () => { el.hidden = true; showTitle(); };
@@ -3479,7 +3489,7 @@ function showTitle(){
   setFieldUI(false); ['bui', 'dlg', 'menu', 'shop', 'choose', 'ending'].forEach(id => $(id).hidden = true);
   $('title').hidden = false;
   $('contBtn').hidden = !loadSave();
-  $('titleSound').textContent = AudioSys.ctx && AudioSys.musicOn ? '소리 끄기' : '소리 켜기';
+  $('titleSound').textContent = AudioSys.ctx && AudioSys.musicOn ? tr('ui.soundOff') : tr('ui.soundOn');
   AudioSys.play('title');
 }
 $('titleSound').onclick = () => {
@@ -3488,7 +3498,7 @@ $('titleSound').onclick = () => {
   const on = !wasOn;
   AudioSys.setMusic(on); AudioSys.setSfx(on);
   if (on){ AudioSys.play('title'); AudioSys.sfx('confirm'); }
-  $('titleSound').textContent = on ? '소리 끄기' : '소리 켜기';
+  $('titleSound').textContent = on ? tr('ui.soundOff') : tr('ui.soundOn');
 };
 $('newBtn').onclick = () => { AudioSys.init(); AudioSys.sfx('confirm'); chooseLeader(); };
 $('contBtn').onclick = async () => {
@@ -3502,24 +3512,24 @@ function chooseLeader(){
   const el = $('choose'); el.hidden = false; el.innerHTML = '';
   let leader = 'hajun', diff = 'normal';
   const stepLeader = () => {
-    el.innerHTML = '<h2>누가 모험을 이끌까요?</h2><p class="sub">이끄는 아이의 힘은 조금 더 빨리 쓸 수 있어요. 둘 다 함께 모험해요.</p>';
+    el.innerHTML = tr('s.74');
     const cards = document.createElement('div'); cards.className = 'cards';
     for (const k of ['hajun', 'hana']){
       const c = document.createElement('button'); c.className = 'card' + (leader === k ? ' sel' : '');
       const cvs = document.createElement('canvas'); cvs.width = cvs.height = 220; drawPortrait(cvs, { kid: k, mood: 'happy' });
       c.appendChild(cvs);
       const sk = KID_SKILLS[k];
-      c.insertAdjacentHTML('beforeend', `<b>${KIDS[k].name} · ${KO[k]}</b><span>${k === 'hajun' ? '겁이 없고 먼저 뛰어드는 아이' : '동물과 금방 친해지는 아이'}<br>힘: ${sk[0].n}</span>`);
+      c.insertAdjacentHTML('beforeend', `<b>${kidName(k)}</b><span>${tr('kid.' + k + '.d')}<br>${tr('t.power', sk[0].n)}</span>`);
       c.onclick = () => { leader = k; AudioSys.sfx('select'); stepLeader(); };
       cards.appendChild(c);
     }
     el.appendChild(cards);
-    const nx = document.createElement('button'); nx.className = 'btn gold'; nx.textContent = '다음'; nx.style.width = 'min(320px,100%)';
+    const nx = document.createElement('button'); nx.className = 'btn gold'; nx.textContent = tr('s.75'); nx.style.width = 'min(320px,100%)';
     nx.onclick = () => { AudioSys.sfx('confirm'); stepDiff(); }; el.appendChild(nx);
-    const bk = document.createElement('button'); bk.className = 'btn'; bk.textContent = '처음 화면'; bk.style.width = 'min(320px,100%)'; bk.onclick = () => { el.hidden = true; showTitle(); }; el.appendChild(bk);
+    const bk = document.createElement('button'); bk.className = 'btn'; bk.textContent = tr('s.76'); bk.style.width = 'min(320px,100%)'; bk.onclick = () => { el.hidden = true; showTitle(); }; el.appendChild(bk);
   };
   const stepDiff = () => {
-    el.innerHTML = '<h2>난이도를 골라요</h2><p class="sub">모험 중에도 메뉴의 설정에서 바꿀 수 있어요.</p>';
+    el.innerHTML = tr('s.77');
     const cards = document.createElement('div'); cards.className = 'cards';
     for (const k of Object.keys(DIFF)){
       const d = DIFF[k];
@@ -3533,9 +3543,9 @@ function chooseLeader(){
       cards.appendChild(c);
     }
     el.appendChild(cards);
-    const go = document.createElement('button'); go.className = 'btn gold'; go.textContent = '모험 시작!'; go.style.width = 'min(320px,100%)';
+    const go = document.createElement('button'); go.className = 'btn gold'; go.textContent = tr('s.78'); go.style.width = 'min(320px,100%)';
     go.onclick = () => { AudioSys.sfx('confirm'); el.hidden = true; newGame(leader, diff); }; el.appendChild(go);
-    const bk = document.createElement('button'); bk.className = 'btn'; bk.textContent = '뒤로'; bk.style.width = 'min(320px,100%)'; bk.onclick = () => { AudioSys.sfx('cancel'); stepLeader(); }; el.appendChild(bk);
+    const bk = document.createElement('button'); bk.className = 'btn'; bk.textContent = tr('ui.back'); bk.style.width = 'min(320px,100%)'; bk.onclick = () => { AudioSys.sfx('cancel'); stepLeader(); }; el.appendChild(bk);
   };
   stepLeader();
 }
@@ -3566,18 +3576,24 @@ document.addEventListener('visibilitychange', () => {
 });
 /* ---------- Android back button (Capacitor routes it to history.back) ---------- */
 function armBack(){ try { if (!history.state || !history.state.wow) history.pushState({ wow: 1 }, ''); } catch (e) {} }
-window.addEventListener('popstate', () => {
+function handleBack(){
   let stay = true;
   if (!$('shop').hidden){ const c = $('shopSheet').querySelector('.close'); if (c) c.click(); }
   else if (!$('menu').hidden) closeMenu();
   else if (S.mode === 'choose'){ $('choose').hidden = true; showTitle(); }
   else if (S.mode === 'field'){ if (!S.busy && $('dlg').hidden) openMenu('settings'); }
-  else if (S.mode === 'battle'){ toast('전투 중이에요. 이기거나 도망친 뒤에 메뉴를 열 수 있어요.'); }
+  else if (S.mode === 'battle'){ toast(tr('s.79')); }
   else if (S.mode === 'ending'){ $('ending').hidden = true; showTitle(); }
   else stay = false; // title: let the app close
-  if (stay) armBack();
-});
-document.addEventListener('pointerdown', armBack, { once: true, capture: true });
+  return stay;
+}
+const CapApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+if (CapApp && CapApp.addListener){
+  CapApp.addListener('backButton', () => { if (!handleBack()) CapApp.exitApp(); });
+} else {
+  window.addEventListener('popstate', () => { if (handleBack()) armBack(); });
+  document.addEventListener('pointerdown', armBack, { once: true, capture: true });
+}
 
 /* ---------- test hooks (automated play on Linux) ---------- */
 window.__wow = {
@@ -3592,6 +3608,38 @@ window.__wow = {
     drawDragon(x, N * .53, N * .58, N * (mask ? .38 : .5), LOOKS.sol, 1.2, { face: 1, still: false }); x.restore(); },
 };
 
+/* ---------- language switching ---------- */
+function localizeData(){
+  for (const k in EL) EL[k].name = tr('el.' + k);
+  for (const id in DRAGONS){ const d = DRAGONS[id]; d.name = tr('dr.' + id); d.blurb = tr('dr.' + id + '.b'); d.skills.forEach(s => { s.n = tr('sk.' + s.id); }); }
+  for (const who in KID_SKILLS) KID_SKILLS[who].forEach(s => { s.n = tr('ks.' + s.id); s.desc = tr('ks.' + s.id + '.d'); });
+  for (const id in ENEMIES){ ENEMIES[id].name = tr('en.' + id); if (ENEMIES[id].special) ENEMIES[id].special.n = tr('en.' + id + '.sp'); }
+  for (const id in BOSSES){ BOSSES[id].name = tr('bo.' + id); BOSSES[id].moves.forEach((m, i) => { m.n = tr('bo.' + id + '.' + i); }); }
+  for (const id in ITEMS){ ITEMS[id].name = tr('it.' + id); ITEMS[id].desc = tr('it.' + id + '.d'); }
+  for (const id in THEMES) THEMES[id].name = tr('th.' + id);
+  for (const id in DIFF){ DIFF[id].name = tr('df.' + id); DIFF[id].sub = tr('df.' + id + '.s'); DIFF[id].desc = tr('df.' + id + '.d'); }
+  for (const rid in REGIONS){
+    const R = REGIONS[rid], g = k => tr(rid + '.' + k);
+    R.title = g('title'); R.tribe = g('tribe'); if (R.scale) R.scale = g('scale'); if (R.villager) R.villager.name = g('villager');
+    R.intro = g('intro'); R.pLines = g('p'); R.bossPre = g('pre'); R.bossPost = g('post'); if (R.vLines) R.vLines = g('v');
+    R.lore = Object.assign({ el: R.lore.el }, g('lore'));
+    if (R.choice){ R.choice.q = g('cq'); R.choice.opts = g('copts'); R.choice.res = g('cres'); }
+  }
+}
+function applyStatic(){
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = tr(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', tr(el.dataset.i18nAria)); });
+  const lb = $('langBtn'); lb.textContent = tr('ui.langBtn'); lb.lang = LANG === 'en' ? 'ko' : 'en';
+  $('titleSound').textContent = AudioSys.ctx && AudioSys.musicOn ? tr('ui.soundOff') : tr('ui.soundOn');
+}
+function setLang(l){
+  LANG = l === 'ko' ? 'ko' : 'en'; store.set('wow-lang', LANG); document.documentElement.lang = LANG;
+  localizeData(); applyStatic(); lastGoal = null;
+  if (G && S.map){ updateHUD(); }
+}
+$('langBtn').onclick = () => { AudioSys.init(); AudioSys.sfx('select'); setLang(LANG === 'en' ? 'ko' : 'en'); };
+
+localizeData(); applyStatic();
 resize();
 showTitle();
 requestAnimationFrame(frame);
