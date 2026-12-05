@@ -31,5 +31,122 @@
       "sha12": "3863769ece4d",
       "label": "Hajun + Hana + Sol"
     }
+  ],
+  "moods_note": "Dialogue faces: each mood is a SpriteCook edit of the '<name>-base' head-and-shoulders crop, so framing matches. Game copies: www/media/art/face/ (256px WebP).",
+  "moods": [
+    {
+      "file": "moods/hajun-base.png",
+      "asset_id": "7930d13e-e7c7-4170-84e7-418f06ff5855",
+      "sha12": "49141140cc75",
+      "label": "hajun-base"
+    },
+    {
+      "file": "moods/hana-base.png",
+      "asset_id": "5bcd881f-9032-4361-85a5-b5a51cf1a7e0",
+      "sha12": "b61acf641aa1",
+      "label": "hana-base"
+    },
+    {
+      "file": "moods/sol-base.png",
+      "asset_id": "4ada5c6c-afcf-42de-ba4c-1d56f9d79030",
+      "sha12": "eccaaef4d687",
+      "label": "sol-base"
+    },
+    {
+      "file": "moods/hajun-worried.png",
+      "asset_id": "f1655fcf-b21d-4294-9f30-ff616bc64e69",
+      "sha12": "3f6ee6a0475c",
+      "label": "hajun-worried"
+    },
+    {
+      "file": "moods/hajun-surprised.png",
+      "asset_id": "eaf12da6-b601-48e9-9420-de50148c78aa",
+      "sha12": "c14be05987b3",
+      "label": "hajun-surprised"
+    },
+    {
+      "file": "moods/hajun-sad.png",
+      "asset_id": "769e05ec-be20-45ba-bfce-db07022550a8",
+      "sha12": "0972f587c0bd",
+      "label": "hajun-sad"
+    },
+    {
+      "file": "moods/hajun-determined.png",
+      "asset_id": "b67931e1-7c33-4a0e-8940-ddf0670ff81a",
+      "sha12": "537195258dd5",
+      "label": "hajun-determined"
+    },
+    {
+      "file": "moods/hajun-calm.png",
+      "asset_id": "7b0e6bed-e28f-410f-9b52-a1396d284874",
+      "sha12": "29fd272e2713",
+      "label": "hajun-calm"
+    },
+    {
+      "file": "moods/hajun-happy.png",
+      "asset_id": "4ef6a493-9bea-450b-a397-26d0b10db1c1",
+      "sha12": "d6b4eab106a9",
+      "label": "hajun-happy"
+    },
+    {
+      "file": "moods/hana-surprised.png",
+      "asset_id": "a6cddc86-f94c-4b6b-9c62-dcccabcaf471",
+      "sha12": "246e1f90a001",
+      "label": "hana-surprised"
+    },
+    {
+      "file": "moods/hana-worried.png",
+      "asset_id": "c84be637-d2d5-4a93-879f-671113a0a310",
+      "sha12": "27061f43e0dd",
+      "label": "hana-worried"
+    },
+    {
+      "file": "moods/hana-sad.png",
+      "asset_id": "e78e67b0-f6df-44d8-bb37-56196dd20c06",
+      "sha12": "7a5977ddfdf5",
+      "label": "hana-sad"
+    },
+    {
+      "file": "moods/hana-determined.png",
+      "asset_id": "230f2b7e-551a-4cbb-908f-60571171a125",
+      "sha12": "628f10038dfe",
+      "label": "hana-determined"
+    },
+    {
+      "file": "moods/hana-joy.png",
+      "asset_id": "975b1da8-4518-40e4-afa0-22e60d4b6926",
+      "sha12": "b7f76b11134d",
+      "label": "hana-joy"
+    },
+    {
+      "file": "moods/sol-surprised.png",
+      "asset_id": "0d433cbe-1a89-4060-81b1-6006ebd0a0ca",
+      "sha12": "589a398d8740",
+      "label": "sol-surprised"
+    },
+    {
+      "file": "moods/sol-worried.png",
+      "asset_id": "fa579b63-1a6b-44a3-8bcc-ab89c8a9d9ad",
+      "sha12": "2f0773e72088",
+      "label": "sol-worried"
+    },
+    {
+      "file": "moods/sol-sad.png",
+      "asset_id": "1949c7e3-6a69-484f-b29a-2fe675a21cc5",
+      "sha12": "532b9a8659f7",
+      "label": "sol-sad"
+    },
+    {
+      "file": "moods/sol-determined.png",
+      "asset_id": "1cc0a78b-a029-41a1-82e1-fb6055eb2630",
+      "sha12": "d96a136d24a1",
+      "label": "sol-determined"
+    },
+    {
+      "file": "moods/sol-calm.png",
+      "asset_id": "b5adcd74-4df5-4571-bb50-ea3b70a47207",
+      "sha12": "cbb80c82abd2",
+      "label": "sol-calm"
+    }
   ]
 }

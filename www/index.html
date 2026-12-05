@@ -2103,6 +2103,19 @@ const ART_CROP = {   // [x, y, size] square crops in each image's own pixels
 for (const k of ['hajun', 'hana', 'sol', 'trio']){ const im = new Image(); im.decoding = 'async'; im.src = `media/art/${k}.webp`; ART[k] = im; }
 function artOk(k){ const im = ART[k]; return !!(im && im.complete && im.naturalWidth); }
 function whenArt(k, fn){ if (ART[k] && !artOk(k)) ART[k].addEventListener('load', fn, { once: true }); }
+/* dialogue faces: one painted face per mood. A line's speaker can carry a mood, e.g. ['hana:sad', text]. */
+const FACE_MOODS = {
+  hajun: ['happy', 'calm', 'surprised', 'worried', 'sad', 'determined'],
+  hana:  ['happy', 'joy', 'surprised', 'worried', 'sad', 'determined'],
+  sol:   ['happy', 'calm', 'surprised', 'worried', 'sad', 'determined'],
+};
+const FACES = {};
+for (const k in FACE_MOODS){ FACES[k] = {}; for (const m of FACE_MOODS[k]){ const im = new Image(); im.decoding = 'async'; im.src = `media/art/face/${k}-${m}.webp`; FACES[k][m] = im; } }
+function faceFor(k, mood){
+  const F = FACES[k]; if (!F) return null;
+  const ok = im => im && im.complete && im.naturalWidth ? im : null;
+  return ok(F[mood]) || ok(F.happy);   // a mood a character lacks (Hana has no 'calm', Hajun and Sol no 'joy') shows the usual face
+}
 function drawArt(g, k, frame, x, y, s){ const [sx, sy, ss] = ART_CROP[k][frame]; g.drawImage(ART[k], sx, sy, ss, ss, x, y, s, s); }
 
 /* ---------- portraits ---------- */
@@ -2128,7 +2141,10 @@ function drawPortrait(c, info, t = 0){
   const s = c.width;
   const bg = g.createLinearGradient(0, 0, 0, s); bg.addColorStop(0, '#2C3566'); bg.addColorStop(1, '#1A2042');
   g.fillStyle = bg; g.fillRect(0, 0, s, s);
-  if (info.kid && artOk(info.kid)) drawArt(g, info.kid, info.frame || 'head', 0, 0, s);
+  const fk = info.kid || (info.look === LOOKS.sol && !info.evil ? 'sol' : null);
+  const face = info.frame !== 'bust' && fk && faceFor(fk, info.mood);
+  if (face) g.drawImage(face, 0, 0, s, s);
+  else if (info.kid && artOk(info.kid)) drawArt(g, info.kid, info.frame || 'head', 0, 0, s);
   else if (info.kid) drawKidPortrait(g, s / 2, s * .56, s * .95, info.kid, info.mood);
   else if (info.look === LOOKS.sol && !info.evil && artOk('sol')) drawArt(g, 'sol', 'head', 0, 0, s);
   else if (info.look) drawDragonHead(g, s * .44, s * .56, s * .62, info.look, t, info.evil);
@@ -2145,9 +2161,10 @@ function say(lines){
     }
   })();
 }
-function sayOne(who, text){
+function speaker(tag){ const [who, mood] = String(tag).split(':'); const info = speakerInfo(who); if (mood) info.mood = mood; return [who, info]; }
+function sayOne(tag, text){
   return new Promise(res => {
-    const info = speakerInfo(who);
+    const [who, info] = speaker(tag);
     $('dlg').hidden = false; setFieldUI(false); AudioSys.duck(true);
     $('dlgBox').classList.toggle('noPortrait', !!info.narr);
     $('dlgPortrait').hidden = !!info.narr;
@@ -2174,9 +2191,9 @@ function dlgAdvance(){
   const r = DLG.resolve; DLG.resolve = null; AudioSys.sfx('select'); r();
 }
 function closeDialog(){ $('dlg').hidden = true; AudioSys.duck(false); if (S.mode === 'field' && !S.busy) setFieldUI(true); }
-function ask(who, text, options){
+function ask(tag, text, options){
   return new Promise(res => {
-    const info = speakerInfo(who);
+    const [, info] = speaker(tag);
     $('dlg').hidden = false; setFieldUI(false); AudioSys.duck(true);
     $('dlgBox').classList.toggle('noPortrait', !!info.narr); $('dlgPortrait').hidden = !!info.narr;
     if (!info.narr) drawPortrait($('dlgPortrait'), info, S.t);
@@ -2852,7 +2869,7 @@ function renderKids(){
   for (const who of [G.leader, G.other]){
     const ready = B.gauge >= kidCost(who);
     const b = document.createElement('button'); b.className = 'kid' + (ready && B.choosing ? ' ready' : ''); b.disabled = !(ready && B.choosing);
-    const c = document.createElement('canvas'); c.width = c.height = 80; drawPortrait(c, { kid: who, mood: ready ? 'happy' : null });
+    const c = document.createElement('canvas'); c.width = c.height = 80; drawPortrait(c, { kid: who, mood: ready ? 'determined' : null });
     b.appendChild(c);
     const info = document.createElement('div');
     const sk = kidSkillsOf(who);
@@ -3269,7 +3286,7 @@ async function handleLose(){
   const sp = G.spring || { map: S.map.id, x: S.map.start[0], y: S.map.start[1] };
   await enterMap(sp.map, sp.x, sp.y, { noFade: true });
   await fade(false);
-  await say([['L', pen ? tr('t.lost', lost) : tr('b.wake')], ['sol', tr('b.again')]]);
+  await say([['L', pen ? tr('t.lost', lost) : tr('b.wake')], ['sol:determined', tr('b.again')]]);
   closeDialog();
 }
 async function randomBattle(){
@@ -3294,8 +3311,8 @@ async function onEnterMap(m){
     S.busy = true; setFieldUI(false);
     await say([
       ['narr', tr('s.1')],
-      ['L', tr('s.2')],
-      ['O', tr('s.3')],
+      ['L:surprised', tr('s.2')],
+      ['O:joy', tr('s.3')],
       ['narr', tr('s.4')],
     ]);
     closeDialog(); S.busy = false; setFieldUI(true); save();
@@ -3304,15 +3321,15 @@ async function onEnterMap(m){
     S.busy = true; setFieldUI(false);
     await say([
       ['narr', tr('s.5')],
-      ['hana', tr('s.6')],
+      ['hana:worried', tr('s.6')],
       ['orwin', tr('s.7')],
       ['orwin', tr('s.8')],
       ['orwin', tr('s.9')],
-      ['hana', tr('s.10')],
+      ['hana:worried', tr('s.10')],
       ['orwin', tr('s.11')],
       ['orwin', tr('s.12')],
-      ['L', tr('s.13')],
-      ['sol', tr('s.14')],
+      ['L:determined', tr('s.13')],
+      ['sol:determined', tr('s.14')],
       ['orwin', tr('s.15')],
       ['narr', tr('s.16')],
     ]);
@@ -3398,24 +3415,24 @@ async function openChest(o){
 }
 
 async function hatchEgg(){
-  await say([['narr', tr('s.25')], ['O', tr('s.26')]]);
+  await say([['narr', tr('s.25')], ['O:surprised', tr('s.26')]]);
   AudioSys.sfx('crack'); await sleep(700);
-  await say([['narr', tr('s.27')], ['sol', tr('s.28')], ['L', tr('s.29')], ['O', tr('s.30')], ['sol', tr('s.31')]]);
+  await say([['narr', tr('s.27')], ['sol:calm', tr('s.28')], ['L:surprised', tr('s.29')], ['O:joy', tr('s.30')], ['sol:joy', tr('s.31')]]);
   joinDragon('sol', 1); G.flags.sol = true; AudioSys.sfx('join'); toast(tr('s.32'));
-  await say([['narr', tr('s.33')], ['sol', tr('s.34')], ['hajun', tr('s.35')], ['hana', tr('s.36')], ['L', tr('s.37')]]);
+  await say([['narr', tr('s.33')], ['sol:worried', tr('s.34')], ['hajun:determined', tr('s.35')], ['hana:determined', tr('s.36')], ['L:determined', tr('s.37')]]);
   closeDialog();
   for (;;){
     const res = await startBattle({ enemies: [{ kind: 'bat', lv: 1 }, { kind: 'bat', lv: 1 }], canRun: false, tutorial: true, gauge: 60 });
     await fade(false);
     if (res === 'win') break;
-    healAll(); await say([['O', tr('s.38')]]); closeDialog();
+    healAll(); await say([['O:determined', tr('s.38')]]); closeDialog();
   }
   await say([
-    ['sol', tr('s.39')],
-    ['sol', tr('s.40')],
+    ['sol:sad', tr('s.39')],
+    ['sol:sad', tr('s.40')],
     ['narr', tr('s.41')],
-    ['O', tr('s.42')],
-    ['L', tr('s.43')],
+    ['O:joy', tr('s.42')],
+    ['L:joy', tr('s.43')],
   ]);
   G.flags.prologue_done = true; G.spring = { map: 'home', x: 10, y: 14 }; healAll(); save();
   toast(tr('s.44')); AudioSys.sfx('door');
@@ -3441,7 +3458,7 @@ async function bossEncounter(o){
   G.scales++; G.flags['scale' + G.scales] = true;
   AudioSys.sfx('scale');
   await say([['narr', tr('t.gotScale', R.scale, G.scales)]]);
-  if (G.scales === 3) await say([['narr', tr('s.45')], ['L', tr('s.46')]]);
+  if (G.scales === 3) await say([['narr', tr('s.45')], ['L:joy', tr('s.46')]]);
   healAll(); closeDialog(); save();
   S.busy = true;
   await enterMap('hub', R.hubPos[0], R.hubPos[1]);
@@ -3457,17 +3474,17 @@ async function morgReveal(){
   AudioSys.play('rift'); AudioSys.setIntensity(0);
   await say([
     ['morg', tr('s.49')],
-    ['sol', tr('s.50')],
+    ['sol:surprised', tr('s.50')],
     ['morg', tr('s.51')],
     ['morg', tr('s.52')],
     ['morg', tr('s.53')],
-    ['sol', tr('s.54')],
+    ['sol:surprised', tr('s.54')],
   ]);
   const i = await ask('narr', tr('s.55'), [tr('s.56'), tr('s.57')]);
-  if (i === 1) await say([['L', tr('s.58')], ['morg', tr('s.59')]]);
+  if (i === 1) await say([['L:determined', tr('s.58')], ['morg', tr('s.59')]]);
   await say([
-    ['hajun', tr('s.60')],
-    ['hana', tr('s.61')],
+    ['hajun:calm', tr('s.60')],
+    ['hana:calm', tr('s.61')],
     ['orwin', tr('s.62')],
     ['orwin', tr('s.63')],
     ['narr', tr('s.64')],
@@ -3479,11 +3496,11 @@ async function ending(){
   await say([
     ['narr', tr('s.66')],
     ['orwin', tr('s.67')],
-    ['sol', tr('s.68')],
-    ['hana', tr('s.69')],
-    ['hajun', tr('s.70')],
-    ['sol', tr('s.71')],
-    ['L', tr('s.72')],
+    ['sol:calm', tr('s.68')],
+    ['hana:sad', tr('s.69')],
+    ['hajun:calm', tr('s.70')],
+    ['sol:joy', tr('s.71')],
+    ['L:joy', tr('s.72')],
   ]);
   closeDialog();
   G.map = 'hub'; G.x = 9; G.y = 11; G.spring = { map: 'hub', x: 14, y: 6 }; save();
