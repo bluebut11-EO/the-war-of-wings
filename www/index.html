@@ -3699,7 +3699,7 @@ function drawIntro(g, W, H, i, st, T){
     g.fillStyle = '#8FC7A6'; g.beginPath(); g.ellipse(ix, iy, iw / 2, iw * .1, 0, 0, 7); g.fill();
     drawBeacon(g, ix, iy, sc * .14, 0, T);
     const tribes = ['sprig', 'ripple', 'kindle', 'glint', 'jolt'];
-    tribes.forEach((id, k) => { const a = Math.PI * (1.12 + k * .19), r = sc * .42, x = ix + Math.cos(a) * r * 1.05, y = H * .42 + Math.sin(a) * r * .55 + Math.sin(T * 2 + k) * 5 * m; drawDragon(g, x, y, sc * .13, LOOKS[id], T + k, { face: x < ix ? 1 : -1 }); });
+    tribes.forEach((id, k) => { const a = Math.PI * (1.12 + k * .19), r = sc * .42, x = ix + Math.cos(a) * sc * .33, y = H * .42 + Math.sin(a) * r * .55 + Math.sin(T * 2 + k) * 5 * m; drawDragon(g, x, y, sc * .13, LOOKS[id], T + k, { face: x < ix ? 1 : -1 }); });
     for (let k = 0; k < 7; k++){ const x = ix + Math.sin(T * .5 * m + k * 2) * iw * .5, y = iy + iw * .12 + Math.cos(T * .4 + k) * 20; glow(x, y, sc * .14, 'rgba(60,30,90,.9)', .55 + .25 * p); }
   } else if (i === 3){
     sky('#9FD3F7', '#F7E3C4'); glow(cx, H * .3, sc * .5, 'rgba(255,240,190,.9)', .35 + .4 * p);
@@ -3719,9 +3719,11 @@ function drawIntro(g, W, H, i, st, T){
     const bx = W * .72, by = gy - H * .02;
     drawDragon(g, bx - sc * .16, by + sc * .1, sc * .17, LOOKS.sol, T, { face: 1 });
     drawEnemy(g, 'bat', bx + sc * .16, by - sc * .08 + Math.sin(T * 3) * 6 * m, sc * .13, T);
-    const elx = W * .5, ely = H * .2, er = sc * .13, els = [['fire', 'forest'], ['water', 'fire'], ['forest', 'water']];
-    els.forEach(([a], k) => { const ang = -Math.PI / 2 + k * Math.PI * 2 / 3, x = elx + Math.cos(ang) * er, y = ely + Math.sin(ang) * er; g.fillStyle = EL[a].color; g.beginPath(); g.arc(x, y, sc * .045, 0, 7); g.fill(); g.fillStyle = '#1A1A2E'; g.font = `${Math.round(sc * .026)}px Jua, system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(EL[a].name, x, y + 1, sc * .085); });
-    g.strokeStyle = 'rgba(255,244,214,.8)'; g.lineWidth = 2; g.beginPath(); g.arc(elx, ely, er, 0, 7); g.stroke();
+    const elx = W * .5, ely = H * .25, er = sc * .17, els = ['fire', 'forest', 'water'], ang = k => -Math.PI / 2 + k * Math.PI * 2 / 3;
+    g.strokeStyle = 'rgba(255,244,214,.55)'; g.lineWidth = 3; g.beginPath(); g.arc(elx, ely, er, 0, 7); g.stroke();
+    els.forEach((a, k) => { const m2 = ang(k) + Math.PI / 3, ax = elx + Math.cos(m2) * er, ay = ely + Math.sin(m2) * er, d = m2 + Math.PI / 2, h = sc * .03;
+      g.fillStyle = '#FFF4D6'; g.beginPath(); g.moveTo(ax + Math.cos(d) * h, ay + Math.sin(d) * h); g.lineTo(ax + Math.cos(d + 2.5) * h, ay + Math.sin(d + 2.5) * h); g.lineTo(ax + Math.cos(d - 2.5) * h, ay + Math.sin(d - 2.5) * h); g.closePath(); g.fill(); });
+    els.forEach((a, k) => { const x = elx + Math.cos(ang(k)) * er, y = ely + Math.sin(ang(k)) * er, rr = sc * .075; g.fillStyle = EL[a].color; g.beginPath(); g.arc(x, y, rr, 0, 7); g.fill(); g.fillStyle = '#1A1A2E'; g.font = `${Math.round(sc * .036)}px Jua, system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(EL[a].name, x, y + 1, rr * 1.8); });
   }
   g.restore();
   if (fadeIn < 1){ g.fillStyle = `rgba(8,10,24,${1 - fadeIn})`; g.fillRect(0, 0, W, H); }
