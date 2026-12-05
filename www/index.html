@@ -2464,6 +2464,9 @@ function renderMenu(tab){
       const bs = document.createElement('div'); bs.style.cssText = 'display:flex;gap:6px';
       [['en', 'English'], ['ko', '한국어']].forEach(([l, n]) => { const b = document.createElement('button'); b.className = 'btn' + (LANG === l ? ' gold' : ''); b.style.minHeight = '40px'; b.lang = l; b.textContent = n; b.onclick = () => { setLang(l); renderMenu('settings'); }; bs.appendChild(b); });
       r.appendChild(bs); list.appendChild(r); }
+    { const r = document.createElement('div'); r.className = 'opt'; r.innerHTML = `<div>${tr('ui.introRow')}</div>`;
+      const b = document.createElement('button'); b.className = 'btn'; b.style.minHeight = '40px'; b.textContent = tr('ui.watch');
+      b.onclick = () => { closeMenu(); openIntro(); }; r.appendChild(b); list.appendChild(r); }
     mk(tr('ui.music'), AudioSys.musicOn, v => { AudioSys.init(); AudioSys.setMusic(v); });
     slider(tr('ui.music'), 'm');
     mk(tr('ui.sfx'), AudioSys.sfxOn, v => { AudioSys.init(); AudioSys.setSfx(v); AudioSys.sfx('confirm'); });
