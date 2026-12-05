@@ -1,8 +1,8 @@
 {
-  "note": "SpriteCook test art (free credits). Not yet used by the game.",
+  "note": "SpriteCook originals (free credits, 2026-12-05). The game uses trimmed 640px WebP copies in www/media/art/.",
   "assets": [
     {
-      "file": "../title.png",
+      "file": "../../www/media/title.png",
       "asset_id": "53d75cd0-9e05-422d-83b6-aab10dbc50d6",
       "sha12": "adcb12d40801",
       "label": "style-ref title.png"

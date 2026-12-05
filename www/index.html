@@ -171,6 +171,7 @@ html[lang=en] #title .logo .ko{font-size:16px;letter-spacing:.14em}
 #fade.on{opacity:1}
 #ending{position:absolute;inset:0;overflow-y:auto;background:radial-gradient(ellipse at 50% 30%,#3A2E6E 0%,#141830 70%);display:flex;flex-direction:column;align-items:center;gap:16px;padding-block:40px}
 #ending .en{font-family:var(--f-title);font-weight:800;font-size:clamp(30px,7vw,56px);color:#FFE9B8;text-align:center}
+#ending .memory{width:min(340px,80%);height:auto;filter:drop-shadow(0 0 24px rgba(255,190,110,.45))}
 #ending .story{font-family:var(--f-story);font-size:17px;line-height:1.8;max-width:34em;text-align:center;word-break:keep-all}
 #ending .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:min(460px,100%)}
 #ending .stats div{padding:10px;border-radius:14px;background:#1E2446;border:2px solid var(--edge);text-align:center}
@@ -2092,6 +2093,18 @@ function updateHUD(){
   [...$('scaleIcons').children].forEach((el, i) => { el.style.background = i < G.scales ? cols[i] : '#3A4270'; el.style.boxShadow = i < G.scales ? '0 0 8px ' + cols[i] : 'none'; });
 }
 
+/* ---------- painted character art (SpriteCook). The canvas drawings stay as the fallback. ---------- */
+const ART = {};
+const ART_CROP = {   // [x, y, size] square crops in each image's own pixels
+  hajun: { head: [55, 5, 230], bust: [15, 0, 330] },
+  hana:  { head: [48, 40, 235], bust: [20, 10, 345] },
+  sol:   { head: [172, 55, 236] },
+};
+for (const k of ['hajun', 'hana', 'sol', 'trio']){ const im = new Image(); im.decoding = 'async'; im.src = `media/art/${k}.webp`; ART[k] = im; }
+function artOk(k){ const im = ART[k]; return !!(im && im.complete && im.naturalWidth); }
+function whenArt(k, fn){ if (ART[k] && !artOk(k)) ART[k].addEventListener('load', fn, { once: true }); }
+function drawArt(g, k, frame, x, y, s){ const [sx, sy, ss] = ART_CROP[k][frame]; g.drawImage(ART[k], sx, sy, ss, ss, x, y, s, s); }
+
 /* ---------- portraits ---------- */
 function speakerInfo(who){
   const R = S.map && REGIONS[S.map.id];
@@ -2115,7 +2128,9 @@ function drawPortrait(c, info, t = 0){
   const s = c.width;
   const bg = g.createLinearGradient(0, 0, 0, s); bg.addColorStop(0, '#2C3566'); bg.addColorStop(1, '#1A2042');
   g.fillStyle = bg; g.fillRect(0, 0, s, s);
-  if (info.kid) drawKidPortrait(g, s / 2, s * .56, s * .95, info.kid, info.mood);
+  if (info.kid && artOk(info.kid)) drawArt(g, info.kid, info.frame || 'head', 0, 0, s);
+  else if (info.kid) drawKidPortrait(g, s / 2, s * .56, s * .95, info.kid, info.mood);
+  else if (info.look === LOOKS.sol && !info.evil && artOk('sol')) drawArt(g, 'sol', 'head', 0, 0, s);
   else if (info.look) drawDragonHead(g, s * .44, s * .56, s * .62, info.look, t, info.evil);
   else if (info.raccoon) drawRaccoon(g, s / 2, s * .98, s * 1.1, t);
 }
@@ -2395,7 +2410,7 @@ function drawObj(o, x, y){
 /* ---------- menus ---------- */
 function headCanvas(id, size = 112){
   const c = document.createElement('canvas'); c.width = c.height = size;
-  drawPortrait(c, { look: LOOKS[DRAGONS[id].look] }); return c;
+  const pi = { look: LOOKS[DRAGONS[id].look] }; drawPortrait(c, pi); if (pi.look === LOOKS.sol) whenArt('sol', () => drawPortrait(c, pi)); return c;
 }
 function openMenu(tab = 'party'){
   S.busy = true; setFieldUI(false); AudioSys.sfx('select');
@@ -3478,6 +3493,7 @@ async function ending(){
   const el = $('ending'); el.hidden = false;
   const mins = Math.round(G.time / 60);
   el.innerHTML = `<div class="en">The War of Wings</div>
+    <img class="memory" src="media/art/trio.webp" alt="" onerror="this.remove()">
     <div class="story">${fmt(tr('s.73'))}</div>
     <div class="stats"><div><b>${tr('t.mins', mins)}</b><span>${tr('ui.playTime')}</span></div><div><b>${G.stats.wins}</b><span>${tr('ui.wins')}</span></div><div><b>Lv ${avgLevel()}</b><span>${tr('ui.avgLv')}</span></div></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="btn gold" id="endHub">${tr('ui.endHub')}</button><button class="btn" id="endTitle">${tr('ui.toTitle')}</button></div>
@@ -3539,7 +3555,8 @@ function chooseLeader(){
     const cards = document.createElement('div'); cards.className = 'cards';
     for (const k of ['hajun', 'hana']){
       const c = document.createElement('button'); c.className = 'card' + (leader === k ? ' sel' : '');
-      const cvs = document.createElement('canvas'); cvs.width = cvs.height = 220; drawPortrait(cvs, { kid: k, mood: 'happy' });
+      const cvs = document.createElement('canvas'); cvs.width = cvs.height = 220;
+      const pi = { kid: k, mood: 'happy', frame: 'bust' }; drawPortrait(cvs, pi); whenArt(k, () => drawPortrait(cvs, pi));
       c.appendChild(cvs);
       const sk = KID_SKILLS[k];
       c.insertAdjacentHTML('beforeend', `<b>${kidName(k)}</b><span>${tr('kid.' + k + '.d')}<br>${tr('t.power', sk[0].n)}</span>`);
@@ -3679,9 +3696,11 @@ function drawIntro(g, W, H, i, st, T){
   g.save(); g.globalAlpha = 1;
   if (i === 0){
     sky('#0E1230', '#2A2456'); stars(70, 1);
-    if (IN.img && IN.img.complete && IN.img.naturalWidth){ const im = IN.img, s = Math.max(W / im.naturalWidth, H / im.naturalHeight) * (1 + .04 * p * m); g.globalAlpha = .28 * fadeIn; g.drawImage(im, cx - im.naturalWidth * s / 2, H / 2 - im.naturalHeight * s / 2, im.naturalWidth * s, im.naturalHeight * s); g.globalAlpha = 1; }
+    if (IN.img && IN.img.complete && IN.img.naturalWidth){ const im = IN.img, s = Math.max(W / im.naturalWidth, H / im.naturalHeight) * (1 + .04 * p * m); g.globalAlpha = (artOk('trio') ? .16 : .28) * fadeIn; g.drawImage(im, cx - im.naturalWidth * s / 2, H / 2 - im.naturalHeight * s / 2, im.naturalWidth * s, im.naturalHeight * s); g.globalAlpha = 1; }
     glow(cx, H * .42, sc * .45, 'rgba(255,190,110,.55)', .6 + .2 * Math.sin(T * 1.2));
-    drawDragon(g, cx, H * .44 + Math.sin(T * 1.5) * 6 * m, sc * .24, LOOKS.sol, T, { face: 1 });
+    if (artOk('trio')){ const im = ART.trio, r = im.naturalWidth / im.naturalHeight, h = Math.min(H * .5, W * .86 / r), w = h * r;
+      g.globalAlpha = fadeIn; g.drawImage(im, cx - w / 2, H * .42 - h / 2 + Math.sin(T * 1.2) * 4 * m, w, h); g.globalAlpha = 1; }
+    else drawDragon(g, cx, H * .44 + Math.sin(T * 1.5) * 6 * m, sc * .24, LOOKS.sol, T, { face: 1 });
   } else if (i === 1){
     sky('#F2A65A', '#6E4A7E'); glow(W * .78, H * .2, sc * .3, 'rgba(255,236,170,.8)', .8);
     hill(H * .5, '#8A5A6E', H * .03, 1); hill(H * .58, '#B97A4A', H * .025, 3); g.fillStyle = '#C9A25E'; g.fillRect(0, gy + H * .06, W, H);
@@ -3733,7 +3752,7 @@ function drawIntro(g, W, H, i, st, T){
 window.__wow = {
   get G(){ return G; }, openIntro, closeIntro, get IN(){ return IN; }, get B(){ return B; }, get S(){ return S; }, MAPS, getMap, REGIONS, BOSSES, audio: AudioSys, TRACKS,
   fast(on){ TIME.fast = on; S.autoDialog = on; S.autoBattle = on; },
-  newGame, enterMap, interact, randomBattle, bossEncounter, startBattle, avgLevel, owned, statsFor,
+  newGame, enterMap, interact, randomBattle, bossEncounter, startBattle, avgLevel, owned, statsFor, say, closeDialog, openMenu, ending,
   async interactAt(x, y){ const o = objAt(S.map, x, y); if (o) await interact(o); return !!o; },
   async boss(){ const o = S.map.objs.find(o => o.type === 'boss'); if (o) await bossEncounter(o); },
   icon(c, mask){ const x = c.getContext('2d'), N = c.width; x.save(); const gr = x.createRadialGradient(N * .5, N * .42, N * .05, N * .5, N * .5, N * .75); gr.addColorStop(0, '#3A4A9A'); gr.addColorStop(1, '#141A33'); x.fillStyle = gr; x.fillRect(0, 0, N, N);
