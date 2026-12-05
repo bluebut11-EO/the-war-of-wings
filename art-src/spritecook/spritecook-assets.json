@@ -1,257 +1,452 @@
 {
-  "note": "SpriteCook originals (free credits, 2026-12-05). The game uses trimmed 640px WebP copies in www/media/art/.",
-  "assets": [
-    {
-      "file": "../../www/media/title.png",
-      "asset_id": "53d75cd0-9e05-422d-83b6-aab10dbc50d6",
-      "sha12": "adcb12d40801",
-      "label": "style-ref title.png"
-    },
-    {
-      "file": "hajun.png",
-      "asset_id": "97129bfb-ab10-4f11-a50a-67591d73d17e",
-      "sha12": "cce5aaa89562",
-      "label": "Hajun"
-    },
-    {
-      "file": "hana.png",
-      "asset_id": "bf338aec-ed7e-4f9c-a22e-12f89c430137",
-      "sha12": "9f2be57ed81c",
-      "label": "Hana"
-    },
-    {
-      "file": "sol.png",
-      "asset_id": "74ba6b9e-5844-42eb-9f60-f1c7b25673f6",
-      "sha12": "66754cf26e48",
-      "label": "Sol"
-    },
-    {
-      "file": "trio.png",
-      "asset_id": "603dfa08-52c1-4b75-9d84-e2c2bd2122b4",
-      "sha12": "3863769ece4d",
-      "label": "Hajun + Hana + Sol"
-    }
-  ],
-  "moods_note": "Dialogue faces: each mood is a SpriteCook edit of the '<name>-base' head-and-shoulders crop, so framing matches. Game copies: www/media/art/face/ (256px WebP).",
-  "moods": [
-    {
-      "file": "moods/hajun-base.png",
-      "asset_id": "7930d13e-e7c7-4170-84e7-418f06ff5855",
-      "sha12": "49141140cc75",
-      "label": "hajun-base"
-    },
-    {
-      "file": "moods/hana-base.png",
-      "asset_id": "5bcd881f-9032-4361-85a5-b5a51cf1a7e0",
-      "sha12": "b61acf641aa1",
-      "label": "hana-base"
-    },
-    {
-      "file": "moods/sol-base.png",
-      "asset_id": "4ada5c6c-afcf-42de-ba4c-1d56f9d79030",
-      "sha12": "eccaaef4d687",
-      "label": "sol-base"
-    },
-    {
-      "file": "moods/hajun-worried.png",
-      "asset_id": "f1655fcf-b21d-4294-9f30-ff616bc64e69",
-      "sha12": "3f6ee6a0475c",
-      "label": "hajun-worried"
-    },
-    {
-      "file": "moods/hajun-surprised.png",
-      "asset_id": "eaf12da6-b601-48e9-9420-de50148c78aa",
-      "sha12": "c14be05987b3",
-      "label": "hajun-surprised"
-    },
-    {
-      "file": "moods/hajun-sad.png",
-      "asset_id": "769e05ec-be20-45ba-bfce-db07022550a8",
-      "sha12": "0972f587c0bd",
-      "label": "hajun-sad"
-    },
-    {
-      "file": "moods/hajun-determined.png",
-      "asset_id": "b67931e1-7c33-4a0e-8940-ddf0670ff81a",
-      "sha12": "537195258dd5",
-      "label": "hajun-determined"
-    },
-    {
-      "file": "moods/hajun-calm.png",
-      "asset_id": "7b0e6bed-e28f-410f-9b52-a1396d284874",
-      "sha12": "29fd272e2713",
-      "label": "hajun-calm"
-    },
-    {
-      "file": "moods/hajun-happy.png",
-      "asset_id": "4ef6a493-9bea-450b-a397-26d0b10db1c1",
-      "sha12": "d6b4eab106a9",
-      "label": "hajun-happy"
-    },
-    {
-      "file": "moods/hana-surprised.png",
-      "asset_id": "a6cddc86-f94c-4b6b-9c62-dcccabcaf471",
-      "sha12": "246e1f90a001",
-      "label": "hana-surprised"
-    },
-    {
-      "file": "moods/hana-worried.png",
-      "asset_id": "c84be637-d2d5-4a93-879f-671113a0a310",
-      "sha12": "27061f43e0dd",
-      "label": "hana-worried"
-    },
-    {
-      "file": "moods/hana-sad.png",
-      "asset_id": "e78e67b0-f6df-44d8-bb37-56196dd20c06",
-      "sha12": "7a5977ddfdf5",
-      "label": "hana-sad"
-    },
-    {
-      "file": "moods/hana-determined.png",
-      "asset_id": "230f2b7e-551a-4cbb-908f-60571171a125",
-      "sha12": "628f10038dfe",
-      "label": "hana-determined"
-    },
-    {
-      "file": "moods/hana-joy.png",
-      "asset_id": "975b1da8-4518-40e4-afa0-22e60d4b6926",
-      "sha12": "b7f76b11134d",
-      "label": "hana-joy"
-    },
-    {
-      "file": "moods/sol-surprised.png",
-      "asset_id": "0d433cbe-1a89-4060-81b1-6006ebd0a0ca",
-      "sha12": "589a398d8740",
-      "label": "sol-surprised"
-    },
-    {
-      "file": "moods/sol-worried.png",
-      "asset_id": "fa579b63-1a6b-44a3-8bcc-ab89c8a9d9ad",
-      "sha12": "2f0773e72088",
-      "label": "sol-worried"
-    },
-    {
-      "file": "moods/sol-sad.png",
-      "asset_id": "1949c7e3-6a69-484f-b29a-2fe675a21cc5",
-      "sha12": "532b9a8659f7",
-      "label": "sol-sad"
-    },
-    {
-      "file": "moods/sol-determined.png",
-      "asset_id": "1cc0a78b-a029-41a1-82e1-fb6055eb2630",
-      "sha12": "d96a136d24a1",
-      "label": "sol-determined"
-    },
-    {
-      "file": "moods/sol-calm.png",
-      "asset_id": "b5adcd74-4df5-4571-bb50-ea3b70a47207",
-      "sha12": "cbb80c82abd2",
-      "label": "sol-calm"
-    }
-  ],
-  "dragons_note": "Tribe partners and bosses. '<boss>-evil' is a SpriteCook edit of '<boss>' (same framing) for while the Hollow holds them. Game copies: www/media/art/dragon/ (400px) and www/media/art/face/ (256px).",
-  "dragons": [
-    {
-      "file": "dragons/sprig.png",
-      "asset_id": "3aeb43c4-86e6-45a7-8588-cd2ed4e983f1",
-      "sha12": "b7a6482f7738",
-      "label": "sprig"
-    },
-    {
-      "file": "dragons/ripple.png",
-      "asset_id": "da86af49-5b36-4627-943e-422bcefad8df",
-      "sha12": "d0eaeec2c82b",
-      "label": "ripple"
-    },
-    {
-      "file": "dragons/kindle.png",
-      "asset_id": "4b84b6e0-7d28-4c45-b341-0b3528d4b03e",
-      "sha12": "2cb8b23269ff",
-      "label": "kindle"
-    },
-    {
-      "file": "dragons/glint.png",
-      "asset_id": "08e2d964-478f-48dc-b15c-d10999367386",
-      "sha12": "a506be4a8eb0",
-      "label": "glint"
-    },
-    {
-      "file": "dragons/jolt.png",
-      "asset_id": "98f401b7-9cd5-4987-9938-c43b3ff2cf60",
-      "sha12": "4c39b34e1a48",
-      "label": "jolt"
-    },
-    {
-      "file": "dragons/thornroot.png",
-      "asset_id": "0fe64a15-2b2d-4ed4-8268-f7a5dd88d6b7",
-      "sha12": "9e5035be8714",
-      "label": "thornroot"
-    },
-    {
-      "file": "dragons/maelra.png",
-      "asset_id": "ed84caf1-42aa-4284-bde1-6197f3e9bc73",
-      "sha12": "d6a9989665dd",
-      "label": "maelra"
-    },
-    {
-      "file": "dragons/cindermaw.png",
-      "asset_id": "9cd5c782-1f9c-44ff-8c8b-f7a2dd6122d0",
-      "sha12": "812a442c56f0",
-      "label": "cindermaw"
-    },
-    {
-      "file": "dragons/vitrion.png",
-      "asset_id": "7b87cf47-1b72-4084-b9dc-c39af428adec",
-      "sha12": "cbd9d3228d24",
-      "label": "vitrion"
-    },
-    {
-      "file": "dragons/tempestra.png",
-      "asset_id": "f6b884d2-c7dc-4270-9e2e-f7cc33255e02",
-      "sha12": "7ab05b24cc21",
-      "label": "tempestra"
-    },
-    {
-      "file": "dragons/morg.png",
-      "asset_id": "a086f288-4461-4b26-af6b-cfc68df649fb",
-      "sha12": "793c83812538",
-      "label": "morg"
-    },
-    {
-      "file": "dragons/thornroot-evil.png",
-      "asset_id": "b3586df6-7376-49e5-98cf-ad9a8a6be1a1",
-      "sha12": "dc5ba6b3bedb",
-      "label": "thornroot-evil"
-    },
-    {
-      "file": "dragons/maelra-evil.png",
-      "asset_id": "f107edf9-54dc-4690-8568-e64d7dafd971",
-      "sha12": "0e26e7ec06e9",
-      "label": "maelra-evil"
-    },
-    {
-      "file": "dragons/cindermaw-evil.png",
-      "asset_id": "46b7ffb7-8295-4161-93f1-668dad51b3d4",
-      "sha12": "f9a43504c6a6",
-      "label": "cindermaw-evil"
-    },
-    {
-      "file": "dragons/vitrion-evil.png",
-      "asset_id": "d75288f1-e14a-48ea-a0cc-bb21decdf2f9",
-      "sha12": "985e23996bf7",
-      "label": "vitrion-evil"
-    },
-    {
-      "file": "dragons/tempestra-evil.png",
-      "asset_id": "c1f8c34b-ad8d-4a4b-bcfc-b54ecc9fa1de",
-      "sha12": "a358d928e4e1",
-      "label": "tempestra-evil"
-    },
-    {
-      "file": "dragons/morg-evil.png",
-      "asset_id": "8d5145fe-382d-4333-985c-3ae167de34d7",
-      "sha12": "32055f6ca727",
-      "label": "morg-evil"
-    }
-  ]
+ "note": "SpriteCook originals (free credits, 2026-12-05). The game uses trimmed 640px WebP copies in www/media/art/.",
+ "assets": [
+  {
+   "file": "../../www/media/title.png",
+   "asset_id": "53d75cd0-9e05-422d-83b6-aab10dbc50d6",
+   "sha12": "adcb12d40801",
+   "label": "style-ref title.png"
+  },
+  {
+   "file": "hajun.png",
+   "asset_id": "97129bfb-ab10-4f11-a50a-67591d73d17e",
+   "sha12": "cce5aaa89562",
+   "label": "Hajun"
+  },
+  {
+   "file": "hana.png",
+   "asset_id": "bf338aec-ed7e-4f9c-a22e-12f89c430137",
+   "sha12": "9f2be57ed81c",
+   "label": "Hana"
+  },
+  {
+   "file": "sol.png",
+   "asset_id": "74ba6b9e-5844-42eb-9f60-f1c7b25673f6",
+   "sha12": "66754cf26e48",
+   "label": "Sol"
+  },
+  {
+   "file": "trio.png",
+   "asset_id": "603dfa08-52c1-4b75-9d84-e2c2bd2122b4",
+   "sha12": "3863769ece4d",
+   "label": "Hajun + Hana + Sol"
+  }
+ ],
+ "moods_note": "Dialogue faces: each mood is a SpriteCook edit of the '<name>-base' head-and-shoulders crop, so framing matches. Game copies: www/media/art/face/ (256px WebP).",
+ "moods": [
+  {
+   "file": "moods/hajun-base.png",
+   "asset_id": "7930d13e-e7c7-4170-84e7-418f06ff5855",
+   "sha12": "49141140cc75",
+   "label": "hajun-base"
+  },
+  {
+   "file": "moods/hana-base.png",
+   "asset_id": "5bcd881f-9032-4361-85a5-b5a51cf1a7e0",
+   "sha12": "b61acf641aa1",
+   "label": "hana-base"
+  },
+  {
+   "file": "moods/sol-base.png",
+   "asset_id": "4ada5c6c-afcf-42de-ba4c-1d56f9d79030",
+   "sha12": "eccaaef4d687",
+   "label": "sol-base"
+  },
+  {
+   "file": "moods/hajun-worried.png",
+   "asset_id": "f1655fcf-b21d-4294-9f30-ff616bc64e69",
+   "sha12": "3f6ee6a0475c",
+   "label": "hajun-worried"
+  },
+  {
+   "file": "moods/hajun-surprised.png",
+   "asset_id": "eaf12da6-b601-48e9-9420-de50148c78aa",
+   "sha12": "c14be05987b3",
+   "label": "hajun-surprised"
+  },
+  {
+   "file": "moods/hajun-sad.png",
+   "asset_id": "769e05ec-be20-45ba-bfce-db07022550a8",
+   "sha12": "0972f587c0bd",
+   "label": "hajun-sad"
+  },
+  {
+   "file": "moods/hajun-determined.png",
+   "asset_id": "b67931e1-7c33-4a0e-8940-ddf0670ff81a",
+   "sha12": "537195258dd5",
+   "label": "hajun-determined"
+  },
+  {
+   "file": "moods/hajun-calm.png",
+   "asset_id": "7b0e6bed-e28f-410f-9b52-a1396d284874",
+   "sha12": "29fd272e2713",
+   "label": "hajun-calm"
+  },
+  {
+   "file": "moods/hajun-happy.png",
+   "asset_id": "4ef6a493-9bea-450b-a397-26d0b10db1c1",
+   "sha12": "d6b4eab106a9",
+   "label": "hajun-happy"
+  },
+  {
+   "file": "moods/hana-surprised.png",
+   "asset_id": "a6cddc86-f94c-4b6b-9c62-dcccabcaf471",
+   "sha12": "246e1f90a001",
+   "label": "hana-surprised"
+  },
+  {
+   "file": "moods/hana-worried.png",
+   "asset_id": "c84be637-d2d5-4a93-879f-671113a0a310",
+   "sha12": "27061f43e0dd",
+   "label": "hana-worried"
+  },
+  {
+   "file": "moods/hana-sad.png",
+   "asset_id": "e78e67b0-f6df-44d8-bb37-56196dd20c06",
+   "sha12": "7a5977ddfdf5",
+   "label": "hana-sad"
+  },
+  {
+   "file": "moods/hana-determined.png",
+   "asset_id": "230f2b7e-551a-4cbb-908f-60571171a125",
+   "sha12": "628f10038dfe",
+   "label": "hana-determined"
+  },
+  {
+   "file": "moods/hana-joy.png",
+   "asset_id": "975b1da8-4518-40e4-afa0-22e60d4b6926",
+   "sha12": "b7f76b11134d",
+   "label": "hana-joy"
+  },
+  {
+   "file": "moods/sol-surprised.png",
+   "asset_id": "0d433cbe-1a89-4060-81b1-6006ebd0a0ca",
+   "sha12": "589a398d8740",
+   "label": "sol-surprised"
+  },
+  {
+   "file": "moods/sol-worried.png",
+   "asset_id": "fa579b63-1a6b-44a3-8bcc-ab89c8a9d9ad",
+   "sha12": "2f0773e72088",
+   "label": "sol-worried"
+  },
+  {
+   "file": "moods/sol-sad.png",
+   "asset_id": "1949c7e3-6a69-484f-b29a-2fe675a21cc5",
+   "sha12": "532b9a8659f7",
+   "label": "sol-sad"
+  },
+  {
+   "file": "moods/sol-determined.png",
+   "asset_id": "1cc0a78b-a029-41a1-82e1-fb6055eb2630",
+   "sha12": "d96a136d24a1",
+   "label": "sol-determined"
+  },
+  {
+   "file": "moods/sol-calm.png",
+   "asset_id": "b5adcd74-4df5-4571-bb50-ea3b70a47207",
+   "sha12": "cbb80c82abd2",
+   "label": "sol-calm"
+  }
+ ],
+ "dragons_note": "Tribe partners and bosses. '<boss>-evil' is a SpriteCook edit of '<boss>' (same framing) for while the Hollow holds them. Game copies: www/media/art/dragon/ (400px) and www/media/art/face/ (256px).",
+ "dragons": [
+  {
+   "file": "dragons/sprig.png",
+   "asset_id": "3aeb43c4-86e6-45a7-8588-cd2ed4e983f1",
+   "sha12": "b7a6482f7738",
+   "label": "sprig"
+  },
+  {
+   "file": "dragons/ripple.png",
+   "asset_id": "da86af49-5b36-4627-943e-422bcefad8df",
+   "sha12": "d0eaeec2c82b",
+   "label": "ripple"
+  },
+  {
+   "file": "dragons/kindle.png",
+   "asset_id": "4b84b6e0-7d28-4c45-b341-0b3528d4b03e",
+   "sha12": "2cb8b23269ff",
+   "label": "kindle"
+  },
+  {
+   "file": "dragons/glint.png",
+   "asset_id": "08e2d964-478f-48dc-b15c-d10999367386",
+   "sha12": "a506be4a8eb0",
+   "label": "glint"
+  },
+  {
+   "file": "dragons/jolt.png",
+   "asset_id": "98f401b7-9cd5-4987-9938-c43b3ff2cf60",
+   "sha12": "4c39b34e1a48",
+   "label": "jolt"
+  },
+  {
+   "file": "dragons/thornroot.png",
+   "asset_id": "0fe64a15-2b2d-4ed4-8268-f7a5dd88d6b7",
+   "sha12": "9e5035be8714",
+   "label": "thornroot"
+  },
+  {
+   "file": "dragons/maelra.png",
+   "asset_id": "ed84caf1-42aa-4284-bde1-6197f3e9bc73",
+   "sha12": "d6a9989665dd",
+   "label": "maelra"
+  },
+  {
+   "file": "dragons/cindermaw.png",
+   "asset_id": "9cd5c782-1f9c-44ff-8c8b-f7a2dd6122d0",
+   "sha12": "812a442c56f0",
+   "label": "cindermaw"
+  },
+  {
+   "file": "dragons/vitrion.png",
+   "asset_id": "7b87cf47-1b72-4084-b9dc-c39af428adec",
+   "sha12": "cbd9d3228d24",
+   "label": "vitrion"
+  },
+  {
+   "file": "dragons/tempestra.png",
+   "asset_id": "f6b884d2-c7dc-4270-9e2e-f7cc33255e02",
+   "sha12": "7ab05b24cc21",
+   "label": "tempestra"
+  },
+  {
+   "file": "dragons/morg.png",
+   "asset_id": "a086f288-4461-4b26-af6b-cfc68df649fb",
+   "sha12": "793c83812538",
+   "label": "morg"
+  },
+  {
+   "file": "dragons/thornroot-evil.png",
+   "asset_id": "b3586df6-7376-49e5-98cf-ad9a8a6be1a1",
+   "sha12": "dc5ba6b3bedb",
+   "label": "thornroot-evil"
+  },
+  {
+   "file": "dragons/maelra-evil.png",
+   "asset_id": "f107edf9-54dc-4690-8568-e64d7dafd971",
+   "sha12": "0e26e7ec06e9",
+   "label": "maelra-evil"
+  },
+  {
+   "file": "dragons/cindermaw-evil.png",
+   "asset_id": "46b7ffb7-8295-4161-93f1-668dad51b3d4",
+   "sha12": "f9a43504c6a6",
+   "label": "cindermaw-evil"
+  },
+  {
+   "file": "dragons/vitrion-evil.png",
+   "asset_id": "d75288f1-e14a-48ea-a0cc-bb21decdf2f9",
+   "sha12": "985e23996bf7",
+   "label": "vitrion-evil"
+  },
+  {
+   "file": "dragons/tempestra-evil.png",
+   "asset_id": "c1f8c34b-ad8d-4a4b-bcfc-b54ecc9fa1de",
+   "sha12": "a358d928e4e1",
+   "label": "tempestra-evil"
+  },
+  {
+   "file": "dragons/morg-evil.png",
+   "asset_id": "8d5145fe-382d-4333-985c-3ae167de34d7",
+   "sha12": "32055f6ca727",
+   "label": "morg-evil"
+  }
+ ],
+ "anim_note": "Wing-flap animations: SpriteCook animate (detailed, 8 frames @ 8 fps, spritesheet) of the matching dragon body. Game copies: www/media/art/anim/ (frames cropped to their shared bounds, one row). morg-evil-sheet-clean.webp has grey matte leftovers removed. The sheets themselves are not committed (about 2 MB each); fetch them again from SpriteCook by asset_id.",
+ "anim": [
+  {
+   "file": "anim/sol-sheet.webp",
+   "asset_id": "93d208c9-69e2-4883-8edd-3e537d0cdb8c",
+   "sha12": "cb041b8c03d9",
+   "label": "sol wing flap"
+  },
+  {
+   "file": "anim/sprig-sheet.webp",
+   "asset_id": "603227f9-3b53-48ad-9e88-20d2e2c52f3b",
+   "sha12": "87ce49f1a3a7",
+   "label": "sprig wing flap"
+  },
+  {
+   "file": "anim/ripple-sheet.webp",
+   "asset_id": "a5253a0e-2ffc-4e2e-9c6f-49010369e2cd",
+   "sha12": "f30cd4fc1d1c",
+   "label": "ripple wing flap"
+  },
+  {
+   "file": "anim/kindle-sheet.webp",
+   "asset_id": "f2074fd9-61a6-4400-9915-1d1e5c5dca4e",
+   "sha12": "b249bae8adec",
+   "label": "kindle wing flap"
+  },
+  {
+   "file": "anim/glint-sheet.webp",
+   "asset_id": "4d9752c7-1342-450c-a25c-159c998e4b43",
+   "sha12": "58abb849590c",
+   "label": "glint wing flap"
+  },
+  {
+   "file": "anim/jolt-sheet.webp",
+   "asset_id": "45d4753a-9318-4a1e-b1a9-5795e6b49b10",
+   "sha12": "6b1ddb825909",
+   "label": "jolt wing flap"
+  },
+  {
+   "file": "anim/thornroot-evil-sheet.webp",
+   "asset_id": "ed70d465-899a-4f75-a15a-99c2ebf721ed",
+   "sha12": "06bb77d021ba",
+   "label": "thornroot-evil wing flap"
+  },
+  {
+   "file": "anim/maelra-evil-sheet.webp",
+   "asset_id": "505e82af-6a9b-4ccb-a935-95e546b46452",
+   "sha12": "89b094336518",
+   "label": "maelra-evil wing flap"
+  },
+  {
+   "file": "anim/cindermaw-evil-sheet.webp",
+   "asset_id": "350aaad2-bb07-43f3-a84f-eec4590a0c3c",
+   "sha12": "504f9b0d1939",
+   "label": "cindermaw-evil wing flap"
+  },
+  {
+   "file": "anim/vitrion-evil-sheet.webp",
+   "asset_id": "cd405992-8c0a-40f1-8e2b-e0f55da6d340",
+   "sha12": "80a812880207",
+   "label": "vitrion-evil wing flap"
+  },
+  {
+   "file": "anim/tempestra-evil-sheet.webp",
+   "asset_id": "94aa6af7-dd34-498c-afbf-e84658778047",
+   "sha12": "d1e13dab0ba0",
+   "label": "tempestra-evil wing flap"
+  },
+  {
+   "file": "anim/morg-evil-sheet.webp",
+   "asset_id": "e78d19fc-4550-4df3-b607-31d8ab9c2c5c",
+   "sha12": "afffcd315f1b",
+   "label": "morg-evil wing flap"
+  }
+ ],
+ "npc_note": "Orwin and the five village dragons. Game copies: www/media/art/npc/ (map, 400px) and www/media/art/face/ (dialogue, 256px crop).",
+ "npc": [
+  {
+   "file": "npc/orwin.png",
+   "asset_id": "0654d904-c06f-43c7-a673-169a6df55c42",
+   "sha12": "e4bbe77304ff",
+   "label": "orwin"
+  },
+  {
+   "file": "npc/villager-forest.png",
+   "asset_id": "5510b246-1aea-44d0-8ecd-457c0118497a",
+   "sha12": "c21f7eacbd7c",
+   "label": "villager-forest"
+  },
+  {
+   "file": "npc/villager-coast.png",
+   "asset_id": "85f66a25-6f01-4f6b-b96a-86ab329873b6",
+   "sha12": "8571613edd1f",
+   "label": "villager-coast"
+  },
+  {
+   "file": "npc/villager-volcano.png",
+   "asset_id": "7331da21-96b5-4411-bcae-3bcb45a14f81",
+   "sha12": "eb03e78412cc",
+   "label": "villager-volcano"
+  },
+  {
+   "file": "npc/villager-crystal.png",
+   "asset_id": "284ddeff-55e8-48a6-b052-56c938b40b75",
+   "sha12": "615b28b8c43e",
+   "label": "villager-crystal"
+  },
+  {
+   "file": "npc/villager-thunder.png",
+   "asset_id": "fade6fc6-4c52-4eda-9553-df754d394416",
+   "sha12": "4caff1264f2b",
+   "label": "villager-thunder"
+  }
+ ],
+ "enemies_note": "Regular enemies (ENEMIES keys). Game copies: www/media/art/enemy/ (300px, facing left).",
+ "enemies": [
+  {
+   "file": "enemies/bat.png",
+   "asset_id": "55dd6fdd-c3ab-4ee6-a54c-ef1b8f428c11",
+   "sha12": "2b3152d4da89",
+   "label": "bat"
+  },
+  {
+   "file": "enemies/bug.png",
+   "asset_id": "78c133e5-9837-4728-826f-4266d78ec7ea",
+   "sha12": "24d776384842",
+   "label": "bug"
+  },
+  {
+   "file": "enemies/shroom.png",
+   "asset_id": "1c4e22db-dd1d-4cba-9a78-7d43c1e23f47",
+   "sha12": "5851ae513499",
+   "label": "shroom"
+  },
+  {
+   "file": "enemies/jelly.png",
+   "asset_id": "d4e2c668-70c7-439a-9367-0c6e81b84428",
+   "sha12": "823bbf6c9631",
+   "label": "jelly"
+  },
+  {
+   "file": "enemies/crab.png",
+   "asset_id": "532cf07f-63ff-489b-aabf-8acaf1cb5ee9",
+   "sha12": "ba5d396875f0",
+   "label": "crab"
+  },
+  {
+   "file": "enemies/lizard.png",
+   "asset_id": "f6a76182-233b-4f9c-9969-5c5090088eea",
+   "sha12": "df93e0c16592",
+   "label": "lizard"
+  },
+  {
+   "file": "enemies/ashbat.png",
+   "asset_id": "6a4c1651-9e12-4f0c-9dc3-780eb6914285",
+   "sha12": "02a5f891197d",
+   "label": "ashbat"
+  },
+  {
+   "file": "enemies/scorp.png",
+   "asset_id": "6ece80a2-99ba-4d8c-bc27-8ffdc043db24",
+   "sha12": "67e05c89fd31",
+   "label": "scorp"
+  },
+  {
+   "file": "enemies/wisp.png",
+   "asset_id": "fd4aaafe-33b3-40f4-b077-51e73f7f49fd",
+   "sha12": "710e2d5f0a02",
+   "label": "wisp"
+  },
+  {
+   "file": "enemies/cloud.png",
+   "asset_id": "4741ca7b-d4e7-4114-b3fc-00935f774271",
+   "sha12": "10b6cdce2947",
+   "label": "cloud"
+  },
+  {
+   "file": "enemies/crow.png",
+   "asset_id": "31c0f8cc-0274-432a-9b9b-47dc54e2338b",
+   "sha12": "3fa4fcf73f89",
+   "label": "crow"
+  },
+  {
+   "file": "enemies/wolf.png",
+   "asset_id": "14f57a36-686b-402d-839b-eaff092aba95",
+   "sha12": "9d5664c4c1f8",
+   "label": "wolf"
+  },
+  {
+   "file": "enemies/eye.png",
+   "asset_id": "71649629-c0c7-477b-aa34-137018a5980a",
+   "sha12": "31ceb3f720c7",
+   "label": "eye"
+  }
+ ]
 }

@@ -2125,23 +2125,53 @@ for (const k of DRAGON_ART) for (const v of BOSSES[k] ? [k, k + '-evil'] : [k]){
   const b = new Image(); b.decoding = 'async'; b.src = `media/art/dragon/${v}.webp`; DBODY[v] = b;
   const f = new Image(); f.decoding = 'async'; f.src = `media/art/face/${v}.webp`; DFACE[v] = f;
 }
+// Orwin and each village's dragon: map body (media/art/npc) and dialogue face; villagers are keyed by region
+const NPC_ART = ['orwin', 'villager-forest', 'villager-coast', 'villager-volcano', 'villager-crystal', 'villager-thunder'];
+for (const k of NPC_ART){
+  const b = new Image(); b.decoding = 'async'; b.src = `media/art/npc/${k}.webp`; DBODY[k] = b;
+  const f = new Image(); f.decoding = 'async'; f.src = `media/art/face/${k}.webp`; DFACE[k] = f;
+}
+// regular enemies: one painting each (media/art/enemy), facing left like they stand in battle
+const ENEMY_ART = {}, ENEMY_FLY = { bat: 1, ashbat: 1, jelly: 1, wisp: 1, cloud: 1, crow: 1, eye: 1 };
+for (const k of Object.keys(ENEMIES)){ const im = new Image(); im.decoding = 'async'; im.src = `media/art/enemy/${k}.webp`; ENEMY_ART[k] = im; }
 const LOOK_KEY = new Map();   // look object -> art key
 for (const k of DRAGON_ART) LOOK_KEY.set(BOSSES[k] ? BOSSES[k].look : LOOKS[k], k);
-const LOOKS_RIGHT = { thornroot: 1, morg: 1 };   // paintings whose head turns to the viewer's right
+const LOOKS_RIGHT = { thornroot: 1, morg: 1, orwin: 1 };   // paintings whose head turns to the viewer's right
 const imgOk = im => !!(im && im.complete && im.naturalWidth);
 function dragonKey(look, evil){ const k = LOOK_KEY.get(look); return k && evil && BOSSES[k] ? k + '-evil' : k; }
 function dragonBody(k){ return k === 'sol' ? (artOk('sol') ? ART.sol : null) : imgOk(DBODY[k]) ? DBODY[k] : null; }
 function whenImg(im, fn){ if (im && !imgOk(im)) im.addEventListener('load', fn, { once: true }); }
 // Draws a painted dragon where drawDragon would draw one; returns false (draws nothing) if the picture isn't there.
+// wing-flap animations (SpriteCook): media/art/anim/<key>.webp, one row of ANIM_FRAMES frames
+const ANIM_FRAMES = 8, ANIM_FPS = 8, DANIM = {};
+for (const k of ['sol', 'sprig', 'ripple', 'kindle', 'glint', 'jolt', 'thornroot-evil', 'maelra-evil', 'cindermaw-evil', 'vitrion-evil', 'tempestra-evil', 'morg-evil']){
+  const im = new Image(); im.decoding = 'async'; im.src = `media/art/anim/${k}.webp`; DANIM[k] = im; }
 function drawPaintedDragon(g, k, cx, cy, size, t, o = {}){
-  const im = dragonBody(k); if (!im) return false;
-  const bw = size * (o.big ? 1.55 : 1.3), bh = size * (o.big ? 1.4 : 1.12);
-  const r = Math.min(bw / im.naturalWidth, bh / im.naturalHeight), w = im.naturalWidth * r, h = im.naturalHeight * r;
-  const bob = o.still ? 0 : Math.sin(t * 2.2) * size * .035, breath = o.still ? 1 : 1 + Math.sin(t * 2.6) * .012;
+  const an = !o.still && DANIM[k], anim = imgOk(an);   // wing-flap strip: ANIM_FRAMES frames side by side
+  const im = anim ? an : dragonBody(k); if (!im) return false;
+  const iw = anim ? im.naturalWidth / ANIM_FRAMES : im.naturalWidth, ih = im.naturalHeight;
+  const grow = anim ? 1.18 : 1;   // the flap strip is framed around the open wings, so let it fill a little more
+  const bw = size * (o.big ? 1.55 : 1.3) * grow, bh = size * (o.big ? 1.4 : 1.12) * grow;
+  const r = Math.min(bw / iw, bh / ih), w = iw * r, h = ih * r;
+  const bob = o.still ? 0 : Math.sin(t * 2.2) * size * (anim ? .02 : .035), breath = o.still || anim ? 1 : 1 + Math.sin(t * 2.6) * .012;
   const flip = (o.face || 1) < 0 && LOOKS_RIGHT[k.replace('-evil', '')];   // turn it to face the other side
   g.save();
-  g.fillStyle = 'rgba(10,10,30,.22)'; g.beginPath(); g.ellipse(cx, cy + size * .46, w * .3, size * .08, 0, 0, 7); g.fill();
+  g.fillStyle = 'rgba(10,10,30,.22)'; g.beginPath(); g.ellipse(cx, cy + size * .46, w * (anim ? .2 : .3), size * .08, 0, 0, 7); g.fill();
   g.translate(cx, cy + size * .46 + bob); if (flip) g.scale(-1, 1); g.scale(1, breath);
+  if (anim){ const f = Math.floor(t * ANIM_FPS) % ANIM_FRAMES; g.drawImage(im, f * iw, 0, iw, ih, -w / 2, -h, w, h); }
+  else g.drawImage(im, -w / 2, -h, w, h);
+  g.restore(); return true;
+}
+
+// Draws a painted enemy where drawEnemy would (same centre and ground line); false if the picture isn't there.
+function drawPaintedEnemy(g, kind, x, y, s, t){
+  const im = ENEMY_ART[kind]; if (!imgOk(im)) return false;
+  const fly = ENEMY_FLY[kind], r = Math.min(s * 1.15 / im.naturalWidth, s * (fly ? .92 : 1.02) / im.naturalHeight);
+  const w = im.naturalWidth * r, h = im.naturalHeight * r, ground = y + s * .42;
+  const lift = fly ? s * .12 + Math.sin(t * 3 + x) * s * .05 : 0, squash = fly ? 1 : 1 + Math.sin(t * 3 + x) * .025;
+  g.save();
+  g.fillStyle = 'rgba(10,10,30,.25)'; g.beginPath(); g.ellipse(x, ground, w * (fly ? .26 : .36), s * .07, 0, 0, 7); g.fill();
+  g.translate(x, ground - lift); g.scale(2 - squash, squash);
   g.drawImage(im, -w / 2, -h, w, h);
   g.restore(); return true;
 }
@@ -2154,9 +2184,9 @@ function speakerInfo(who){
     case 'O': return { name: KO[G.other], kid: G.other };
     case 'sol': return { name: tr('n.sol'), look: LOOKS.sol };
     case 'partner': return R && R.partner ? { name: DRAGONS[R.partner].name, look: LOOKS[R.partner] } : { name: '' };
-    case 'villager': return R && R.villager ? { name: R.villager.name, look: villagerLook(R) } : { name: '' };
+    case 'villager': return R && R.villager ? { name: R.villager.name, look: villagerLook(R), art: 'villager-' + S.map.id } : { name: '' };
     case 'boss': { const bid = (R && R.boss) || S.bossId; const b = BOSSES[bid]; return { name: b.name, look: b.look, evil: !(G.flags['clear_' + (R ? R.boss : '')] || S.bossCalm) }; }
-    case 'orwin': return { name: tr('n.orwin'), look: LOOKS.orwin };
+    case 'orwin': return { name: tr('n.orwin'), look: LOOKS.orwin, art: 'orwin' };
     case 'hajun': case 'hana': return { name: KO[who], kid: who };
     case 'morg': return { name: tr('n.morg'), look: BOSSES.morg.look, evil: false };
     case 'toby': return { name: tr('n.toby'), raccoon: true };
@@ -2175,6 +2205,7 @@ function drawPortrait(c, info, t = 0){
   else if (info.kid && artOk(info.kid)) drawArt(g, info.kid, info.frame || 'head', 0, 0, s);
   else if (info.kid) drawKidPortrait(g, s / 2, s * .56, s * .95, info.kid, info.mood);
   else if (info.look === LOOKS.sol && !info.evil && artOk('sol')) drawArt(g, 'sol', 'head', 0, 0, s);
+  else if (info.art && imgOk(DFACE[info.art])) g.drawImage(DFACE[info.art], 0, 0, s, s);
   else if (info.look && imgOk(DFACE[dragonKey(info.look, info.evil)])) g.drawImage(DFACE[dragonKey(info.look, info.evil)], 0, 0, s, s);
   else if (info.look) drawDragonHead(g, s * .44, s * .56, s * .62, info.look, t, info.evil);
   else if (info.raccoon) drawRaccoon(g, s / 2, s * .98, s * 1.1, t);
@@ -2443,12 +2474,12 @@ function drawObj(o, x, y){
     case 'chest': drawChest(ctx, x, y - TS * .04, TS, !!G.chests[o.id]); break;
     case 'egg': drawEgg(ctx, x, y - TS * .05, TS * .9, S.t, false); break;
     case 'beacon': drawBeacon(ctx, x, y - TS * .05, TS * 1.5, G.scales, S.t); break;
-    case 'boss': { const b = BOSSES[o.id]; drawDragon(ctx, x, y - TS * .7, TS * 1.05, b.look, S.t, { face: 1, big: true, evil: true, aura: 'rgba(120,60,200,.35)', elder: true }); break; }
+    case 'boss': { const b = BOSSES[o.id]; if (!drawPaintedDragon(ctx, o.id + '-evil', x, y - TS * .7, TS * 1.05, S.t, { face: 1, big: true })) drawDragon(ctx, x, y - TS * .7, TS * 1.05, b.look, S.t, { face: 1, big: true, evil: true, aura: 'rgba(120,60,200,.35)', elder: true }); break; }
     case 'npc': {
-      if (o.id === 'orwin') drawDragon(ctx, x, y - TS * .5, TS * .8, LOOKS.orwin, S.t * .6, { face: x > VW / 2 ? -1 : 1, elder: true, glasses: true, still: true });
+      if (o.id === 'orwin'){ if (!drawPaintedDragon(ctx, 'orwin', x, y - TS * .5, TS * 1.02, S.t * .6, { face: x > VW / 2 ? -1 : 1 })) drawDragon(ctx, x, y - TS * .5, TS * .8, LOOKS.orwin, S.t * .6, { face: x > VW / 2 ? -1 : 1, elder: true, glasses: true, still: true }); }
       else if (o.id === 'toby') drawRaccoon(ctx, x, y - TS * .02, TS * .95, S.t);
-      else if (o.id === 'villager' && R) drawDragon(ctx, x, y - TS * .48, TS * .66, villagerLook(R), S.t, { face: -1, still: true, big: true, seed: 2 });
-      else if (o.id === 'partner' && R && R.partner) drawDragon(ctx, x, y - TS * .42, TS * .52, LOOKS[R.partner], S.t, { face: 1, seed: 5 });
+      else if (o.id === 'villager' && R){ if (!drawPaintedDragon(ctx, 'villager-' + m.id, x, y - TS * .48, TS * .92, S.t * .6, { face: -1 })) drawDragon(ctx, x, y - TS * .48, TS * .66, villagerLook(R), S.t, { face: -1, still: true, big: true, seed: 2 }); }
+      else if (o.id === 'partner' && R && R.partner){ if (!drawPaintedDragon(ctx, R.partner, x, y - TS * .42, TS * .62, S.t, { face: 1 })) drawDragon(ctx, x, y - TS * .42, TS * .52, LOOKS[R.partner], S.t, { face: 1, seed: 5 }); }
       break; }
   }
 }
@@ -2718,7 +2749,7 @@ function renderBattle(dt){
     e.kb = (e.kb || 0) * Math.exp(-dt * 9);
     const x = e.x + e.off.x + e.kb, y = e.y + e.off.y;
     if (e.boss){ if (!drawPaintedDragon(ctx, e.kind + '-evil', x, y, e.size, S.t, { face: -1, big: true })) drawDragon(ctx, x, y, e.size, e.look, S.t, { face: -1, big: true, elder: e.kind !== 'morg', evil: true, aura: e.kind === 'morg' ? 'rgba(255,90,215,.28)' : 'rgba(120,60,200,.3)' }); }
-    else drawEnemy(ctx, e.kind, x, y, e.size, S.t, null);
+    else if (!drawPaintedEnemy(ctx, e.kind, x, y, e.size, S.t)) drawEnemy(ctx, e.kind, x, y, e.size, S.t, null);
     if (e.flashT > 0){ ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, e.flashT * 3) * .5; const fg = ctx.createRadialGradient(x, y, 2, x, y, e.size * .6); fg.addColorStop(0, '#FFFFFF'); fg.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(x, y, e.size * .6, 0, 7); ctx.fill(); ctx.restore(); e.flashT -= dt; }
     ctx.globalAlpha = 1;
     if (e.hp > 0){
@@ -3786,7 +3817,7 @@ function drawIntro(g, W, H, i, st, T){
     g.fillStyle = '#3A2A10'; g.font = `${Math.round(ps * .7)}px Jua, system-ui, sans-serif`; g.fillText('A', px + ps * 3.1, py + ps * .32);
     const bx = W * .72, by = gy - H * .02;
     drawDragon(g, bx - sc * .16, by + sc * .1, sc * .17, LOOKS.sol, T, { face: 1 });
-    drawEnemy(g, 'bat', bx + sc * .16, by - sc * .08 + Math.sin(T * 3) * 6 * m, sc * .13, T);
+    { const ex = bx + sc * .16, ey = by - sc * .08 + Math.sin(T * 3) * 6 * m; if (!drawPaintedEnemy(g, 'bat', ex, ey, sc * .13, T)) drawEnemy(g, 'bat', ex, ey, sc * .13, T); }
     const elx = W * .5, ely = H * .25, er = sc * .17, els = ['fire', 'forest', 'water'], ang = k => -Math.PI / 2 + k * Math.PI * 2 / 3;
     g.strokeStyle = 'rgba(255,244,214,.55)'; g.lineWidth = 3; g.beginPath(); g.arc(elx, ely, er, 0, 7); g.stroke();
     els.forEach((a, k) => { const m2 = ang(k) + Math.PI / 3, ax = elx + Math.cos(m2) * er, ay = ely + Math.sin(m2) * er, d = m2 + Math.PI / 2, h = sc * .03;

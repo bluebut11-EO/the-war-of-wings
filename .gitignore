@@ -12,3 +12,6 @@ ios/DerivedData/
 *.keystore
 *.p12
 *.mobileprovision
+
+# SpriteCook animation sheets (~2 MB each): kept out of git, re-download by asset_id from art-src/spritecook/spritecook-assets.json
+art-src/spritecook/anim/
