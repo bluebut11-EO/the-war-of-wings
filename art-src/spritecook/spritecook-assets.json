@@ -529,5 +529,20 @@
    "sha12": "12c0cd8ff1fd",
    "label": "hana-right"
   }
+ ],
+ "misc_note": "Sol's egg (map and intro). egg-cracked is a SpriteCook edit of egg. Game copies: www/media/art/egg*.webp.",
+ "misc": [
+  {
+   "file": "misc/egg.png",
+   "asset_id": "9e02573c-b0db-435a-9b2b-fe6fea1bba3d",
+   "sha12": "6b3e72316d71",
+   "label": "egg"
+  },
+  {
+   "file": "misc/egg-cracked.png",
+   "asset_id": "982650c2-a647-4429-8421-1186830ff19a",
+   "sha12": "8bfec8d042aa",
+   "label": "egg-cracked"
+  }
  ]
 }

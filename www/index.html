@@ -1554,7 +1554,23 @@ function drawRaccoon(ctx, x, y, s, t){
   ctx.fillStyle = '#C0392B'; ctx.fillRect(-7, -22, 14, 3);
   ctx.restore();
 }
+// painted egg (SpriteCook): media/art/egg.webp and egg-cracked.webp; x,y = bottom centre like drawEgg
+const EGG = { whole: new Image(), cracked: new Image() };
+EGG.whole.src = 'media/art/egg.webp'; EGG.cracked.src = 'media/art/egg-cracked.webp';
+function drawPaintedEgg(ctx, x, y, s, t, cracked){
+  const im = cracked && imgOk(EGG.cracked) ? EGG.cracked : EGG.whole; if (!imgOk(im)) return false;
+  const h = s * .74, w = im.naturalWidth * h / im.naturalHeight, glow = .5 + .5 * Math.sin(t * 3);
+  ctx.save(); ctx.translate(x, y);
+  const gr = ctx.createRadialGradient(0, -s * .35, 2, 0, -s * .35, s * .9);
+  gr.addColorStop(0, `rgba(255,220,140,${.45 + glow * .3})`); gr.addColorStop(1, 'rgba(255,200,120,0)');
+  ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, -s * .35, s * .9, 0, 7); ctx.fill();
+  ctx.fillStyle = 'rgba(10,10,30,.25)'; ctx.beginPath(); ctx.ellipse(0, 0, w * .42, s * .08, 0, 0, 7); ctx.fill();
+  ctx.rotate(Math.sin(t * 6) * (cracked ? .05 : .012));
+  ctx.drawImage(im, -w / 2, -h, w, h);
+  ctx.restore(); return true;
+}
 function drawEgg(ctx, x, y, s, t, cracked){
+  if (drawPaintedEgg(ctx, x, y, s, t, cracked)) return;
   ctx.save(); ctx.translate(x, y);
   const glow = .5 + .5 * Math.sin(t * 3);
   const gr = ctx.createRadialGradient(0, -s * .35, 2, 0, -s * .35, s * .9);
@@ -3791,6 +3807,8 @@ function drawIntro(g, W, H, i, st, T){
   const glow = (x, y, r, col, a) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.globalAlpha = a; g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); g.globalAlpha = 1; };
   const hill = (y, col, amp, ph) => { g.fillStyle = col; g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W + 20; x += 20) g.lineTo(x, y + Math.sin(x / W * 5 + ph) * amp); g.lineTo(W, H); g.closePath(); g.fill(); };
   const fadeIn = Math.min(1, st / .6);
+  // lowest y a figure's feet may sit at: just above the caption (it covers the bottom of the picture on wide screens)
+  const floor = Math.min(H * .97, $('introCap').getBoundingClientRect().top - $('introCv').getBoundingClientRect().top - H * .03);
   g.save(); g.globalAlpha = 1;
   if (i === 0){
     sky('#0E1230', '#2A2456'); stars(70, 1);
@@ -3803,12 +3821,14 @@ function drawIntro(g, W, H, i, st, T){
     sky('#F2A65A', '#6E4A7E'); glow(W * .78, H * .2, sc * .3, 'rgba(255,236,170,.8)', .8);
     hill(H * .5, '#8A5A6E', H * .03, 1); hill(H * .58, '#B97A4A', H * .025, 3); g.fillStyle = '#C9A25E'; g.fillRect(0, gy + H * .06, W, H);
     for (let k = 0; k < 14; k++){ const x = (k * 97 + T * 30 * m) % (W + 40) - 20, y = (k * 53 + T * 40 * m) % (H * .9); g.fillStyle = k % 2 ? '#E5772E' : '#C9452A'; g.beginPath(); g.ellipse(x, y, 4, 2.4, T + k, 0, 7); g.fill(); }
-    const ky = gy + H * .2, ks = sc * .3;
-    drawKid(g, cx - sc * .3, ky, ks, 'hajun', 'down', 0); drawKid(g, cx + sc * .3, ky, ks, 'hana', 'down', 0);
-    const hatch = p > .5, ey = gy + H * .16;
+    const ky = Math.min(gy + H * .2, floor), ks = sc * .3;
+    for (const [who, x] of [['hajun', cx - sc * .3], ['hana', cx + sc * .3]]){
+      if (artOk(who)){ const im = ART[who], h = ks * 1.3, w = im.naturalWidth * h / im.naturalHeight; g.fillStyle = 'rgba(10,10,30,.22)'; g.beginPath(); g.ellipse(x, ky, w * .3, ks * .05, 0, 0, 7); g.fill(); g.drawImage(im, x - w / 2, ky - h, w, h); }
+      else drawKid(g, x, ky, ks, who, 'down', 0); }
+    const hatch = p > .5, ey = Math.min(gy + H * .16, floor - H * .03);
     glow(cx, ey - sc * .08, sc * (.22 + .06 * Math.sin(T * 3)), 'rgba(255,240,190,.9)', hatch ? .9 : .6);
     if (!hatch) drawEgg(g, cx, ey, sc * .2, T, p > .3);
-    else { const k = Math.min(1, (p - .5) / .15); drawDragon(g, cx, ey - sc * .05 - k * 8, sc * .2 * (.6 + .4 * k), LOOKS.sol, T, { face: 1 }); }
+    else { const k = Math.min(1, (p - .5) / .15), dy = ey - sc * .05 - k * 8, ds = sc * .2 * (.6 + .4 * k); if (!drawPaintedDragon(g, 'sol', cx, dy, ds * 1.15, T)) drawDragon(g, cx, dy, ds, LOOKS.sol, T, { face: 1 }); }
   } else if (i === 2){
     sky('#3A3470', '#B9729A'); stars(40, .6);
     const ix = cx, iy = H * .5 + Math.sin(T * .8) * 5 * m, iw = sc * .62;
@@ -3823,8 +3843,9 @@ function drawIntro(g, W, H, i, st, T){
     for (let k = 0; k < 5; k++){ const x = ((k * 211 + T * 12 * m) % (W + 160)) - 80, y = H * (.12 + k * .07); g.fillStyle = 'rgba(255,255,255,.75)'; g.beginPath(); g.ellipse(x, y, 60, 16, 0, 0, 7); g.ellipse(x + 30, y - 8, 36, 14, 0, 0, 7); g.fill(); }
     g.fillStyle = '#CFC6E0'; g.beginPath(); g.ellipse(cx, gy + H * .15, W * .7, H * .12, 0, 0, 7); g.fill();
     drawBeacon(g, cx, gy + H * .14, sc * .28, Math.floor(p * 5.99), T);
-    drawKid(g, cx - sc * .3, gy + H * .24, sc * .2, 'hajun', 'up', 0); drawKid(g, cx + sc * .3, gy + H * .24, sc * .2, 'hana', 'up', 0);
-    drawDragon(g, cx, gy + H * .2 + Math.sin(T * 2) * 4 * m, sc * .12, LOOKS.sol, T, { face: 1 });
+    const fy = Math.min(gy + H * .24, floor);
+    for (const [who, x] of [['hajun', cx - sc * .3], ['hana', cx + sc * .3]]) if (!drawMapKid(g, x, fy, sc * .2, who, 'up', 0, false)) drawKid(g, x, fy, sc * .2, who, 'up', 0);
+    { const sy = Math.min(gy + H * .2, floor - sc * .08) + Math.sin(T * 2) * 4 * m; if (!drawPaintedDragon(g, 'sol', cx, sy, sc * .15, T)) drawDragon(g, cx, sy, sc * .12, LOOKS.sol, T, { face: 1 }); }
   } else {
     sky('#1E2A4A', '#2F5A4A'); g.fillStyle = '#4E7A3A'; g.fillRect(0, gy, W, H);
     const ps = sc * .08, px = W * .2, py = gy + H * .12;
@@ -3834,7 +3855,7 @@ function drawIntro(g, W, H, i, st, T){
     g.fillStyle = blink === 1 ? '#FFD27A' : '#FFB547'; g.beginPath(); g.arc(px + ps * 3.1, py + ps * .3, ps * .75, 0, 7); g.fill();
     g.fillStyle = '#3A2A10'; g.font = `${Math.round(ps * .7)}px Jua, system-ui, sans-serif`; g.fillText('A', px + ps * 3.1, py + ps * .32);
     const bx = W * .72, by = gy - H * .02;
-    drawDragon(g, bx - sc * .16, by + sc * .1, sc * .17, LOOKS.sol, T, { face: 1 });
+    if (!drawPaintedDragon(g, 'sol', bx - sc * .16, by + sc * .1, sc * .19, T)) drawDragon(g, bx - sc * .16, by + sc * .1, sc * .17, LOOKS.sol, T, { face: 1 });
     { const ex = bx + sc * .16, ey = by - sc * .08 + Math.sin(T * 3) * 6 * m; if (!drawPaintedEnemy(g, 'bat', ex, ey, sc * .13, T)) drawEnemy(g, 'bat', ex, ey, sc * .13, T); }
     const elx = W * .5, ely = H * .25, er = sc * .17, els = ['fire', 'forest', 'water'], ang = k => -Math.PI / 2 + k * Math.PI * 2 / 3;
     g.strokeStyle = 'rgba(255,244,214,.55)'; g.lineWidth = 3; g.beginPath(); g.arc(elx, ely, er, 0, 7); g.stroke();
