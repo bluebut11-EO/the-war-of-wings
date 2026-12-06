@@ -657,5 +657,104 @@
       "asset_id": "0cb7a7b8-4e86-465b-bfec-a4853f61fe40",
       "label": "tempestra-evil side wing flap"
     }
+  ],
+  "obj_note": "Map props and objects (game: media/art/obj/<k>.webp). Wall props are baked into the map picture; chest/spring/beacon/gate are drawn each frame with canvas sparkles, gems and gate light on top.",
+  "obj": [
+    {
+      "file": "map-obj/tree.png",
+      "asset_id": "4c724534-b965-43cb-8a01-dcd93da4dc4b",
+      "sha12": "c2645be5349b",
+      "label": "tree"
+    },
+    {
+      "file": "map-obj/maple.png",
+      "asset_id": "344f1ef8-c1eb-4e0b-96e5-97a0f2bafc15",
+      "sha12": "ba706fa38c0a",
+      "label": "maple"
+    },
+    {
+      "file": "map-obj/bigshroom.png",
+      "asset_id": "632171dc-d045-4668-b2b5-42a42f597e91",
+      "sha12": "8bedb5de9cb5",
+      "label": "bigshroom"
+    },
+    {
+      "file": "map-obj/coral.png",
+      "asset_id": "c8c5e9e5-d52e-4897-8bd1-3485f5dad57a",
+      "sha12": "d2d0dbf2f23e",
+      "label": "coral"
+    },
+    {
+      "file": "map-obj/rock.png",
+      "asset_id": "74aafe6a-e48a-4f99-bea7-c87b51fb4108",
+      "sha12": "5dc85695af3e",
+      "label": "rock"
+    },
+    {
+      "file": "map-obj/basalt.png",
+      "asset_id": "c1848e17-a55d-4a59-ba63-20cb9ed06c43",
+      "sha12": "8fe220680b01",
+      "label": "basalt"
+    },
+    {
+      "file": "map-obj/vent.png",
+      "asset_id": "acd0c741-edc5-48be-b8a1-5053ac1c6431",
+      "sha12": "df31409df49d",
+      "label": "vent"
+    },
+    {
+      "file": "map-obj/crystal.png",
+      "asset_id": "8cdc1f18-bcd7-4b5d-a7c4-171c05a2d9f3",
+      "sha12": "9598dd568e89",
+      "label": "crystal"
+    },
+    {
+      "file": "map-obj/crag.png",
+      "asset_id": "5e348f06-e338-41e5-9a0e-2257b16c6132",
+      "sha12": "9512979296b9",
+      "label": "crag"
+    },
+    {
+      "file": "map-obj/pillar.png",
+      "asset_id": "cc4bd18b-175c-4458-99bc-327045ad5b36",
+      "sha12": "3b982ed3c35d",
+      "label": "pillar"
+    },
+    {
+      "file": "map-obj/voidpillar.png",
+      "asset_id": "93d04972-09e7-495d-8405-41f0b38ba14b",
+      "sha12": "fde8b2b509d5",
+      "label": "voidpillar"
+    },
+    {
+      "file": "map-obj/chest.png",
+      "asset_id": "063713b5-f376-4ca5-83c3-cd42d9c2581e",
+      "sha12": "eeb67b120a78",
+      "label": "chest"
+    },
+    {
+      "file": "map-obj/chest-open.png",
+      "asset_id": "f081cbd4-efd3-4fab-9acb-71638a40c01a",
+      "sha12": "f98330543b8f",
+      "label": "chest-open"
+    },
+    {
+      "file": "map-obj/spring.png",
+      "asset_id": "cf4c7d66-43d9-4a74-9f72-8499d13f13a3",
+      "sha12": "339a399c4c07",
+      "label": "spring"
+    },
+    {
+      "file": "map-obj/gate.png",
+      "asset_id": "bc3f30f3-1dc7-4a57-817c-6fed3b467a90",
+      "sha12": "a53defeae6ae",
+      "label": "gate"
+    },
+    {
+      "file": "map-obj/beacon.png",
+      "asset_id": "a16293da-a5a3-4bc7-9934-3f0f28ebaa31",
+      "sha12": "5e588187dcf5",
+      "label": "beacon"
+    }
   ]
 }

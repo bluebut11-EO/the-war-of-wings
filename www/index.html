@@ -1584,6 +1584,10 @@ function drawEgg(ctx, x, y, s, t, cracked){
   ctx.restore();
 }
 function drawChest(ctx, x, y, s, open){
+  if (imgOk(OBJ_ART.chest) && imgOk(OBJ_ART['chest-open'])){
+    ctx.fillStyle = 'rgba(10,10,30,.25)'; ctx.beginPath(); ctx.ellipse(x, y, s * .36, s * .1, 0, 0, 7); ctx.fill();
+    drawObjArt(ctx, open ? 'chest-open' : 'chest', x, y + s * .03, s * .78, s * .8); return;
+  }
   ctx.save(); ctx.translate(x, y);
   ctx.fillStyle = 'rgba(10,10,30,.25)'; ctx.beginPath(); ctx.ellipse(0, 0, s * .36, s * .1, 0, 0, 7); ctx.fill();
   ctx.fillStyle = '#9A5A2E'; roundRectPath(ctx, -s * .34, -s * .44, s * .68, s * .42, 4); ctx.fill();
@@ -1593,6 +1597,12 @@ function drawChest(ctx, x, y, s, open){
   ctx.restore();
 }
 function drawSpring(ctx, x, y, s, t){
+  if (imgOk(OBJ_ART.spring)){
+    drawObjArt(ctx, 'spring', x, y + s * .16, s * 1.2, s * 1);
+    ctx.save(); ctx.translate(x, y);
+    for (let i = 0; i < 4; i++){ const p = (t * .6 + i / 4) % 1; ctx.globalAlpha = 1 - p; ctx.fillStyle = '#FFF6C8'; star(ctx, Math.sin(i * 2.1) * s * .22, -s * .2 - p * s * .7, 2.5); }
+    ctx.globalAlpha = 1; ctx.restore(); return;
+  }
   ctx.save(); ctx.translate(x, y);
   const gr = ctx.createRadialGradient(0, -s * .2, 2, 0, -s * .2, s * .6);
   gr.addColorStop(0, 'rgba(255,250,200,.85)'); gr.addColorStop(.5, 'rgba(140,230,255,.55)'); gr.addColorStop(1, 'rgba(140,230,255,0)');
@@ -1602,6 +1612,20 @@ function drawSpring(ctx, x, y, s, t){
   ctx.globalAlpha = 1; ctx.restore();
 }
 function drawBeacon(ctx, x, y, s, lit, t){
+  if (imgOk(OBJ_ART.beacon)){
+    const im = OBJ_ART.beacon, H = s * 1.85, W = H * im.naturalWidth / im.naturalHeight, night = !!(G && G.flags && G.flags.ended);
+    ctx.save(); ctx.translate(x, y);
+    ctx.fillStyle = 'rgba(10,10,30,.25)'; ctx.beginPath(); ctx.ellipse(0, 0, s * .5, s * .14, 0, 0, 7); ctx.fill();
+    ctx.drawImage(im, -W / 2, -H, W, H);
+    // the five carved sockets (bottom to top) take the dragons' scales; the bowl on top lights when all five are home
+    const cols = ['#5DBB4C', '#36B7E8', '#FF7A3D', '#B48CFF', '#FFD23F'], at = [.767, .634, .487, .356, .223];
+    const gem = (yy, c, r) => { ctx.shadowColor = c; ctx.shadowBlur = 12; ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(0, yy - r * 1.3); ctx.lineTo(r, yy); ctx.lineTo(0, yy + r * 1.3); ctx.lineTo(-r, yy); ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0; ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.beginPath(); ctx.moveTo(0, yy - r * 1.1); ctx.lineTo(r * .4, yy - r * .2); ctx.lineTo(0, yy); ctx.closePath(); ctx.fill(); };
+    for (let i = 0; i < 5; i++) if (i < lit) gem(-H * (1 - at[i]), cols[i], H * .032);
+    const by = -H * .94;
+    if (lit >= 5){ const gr = ctx.createRadialGradient(0, by, 1, 0, by, H * (.16 + .02 * Math.sin(t * 3))); gr.addColorStop(0, 'rgba(255,246,200,.95)'); gr.addColorStop(1, 'rgba(255,224,138,0)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, by, H * .2, 0, 7); ctx.fill(); }
+    if (night) gem(by, '#8E5BD6', H * .028);
+    ctx.restore(); return;
+  }
   ctx.save(); ctx.translate(x, y);
   ctx.fillStyle = 'rgba(10,10,30,.25)'; ctx.beginPath(); ctx.ellipse(0, 0, s * .5, s * .14, 0, 0, 7); ctx.fill();
   ctx.fillStyle = '#C9C1DA'; roundRectPath(ctx, -s * .42, -s * .3, s * .84, s * .3, 5); ctx.fill();
@@ -1622,14 +1646,16 @@ function drawBeacon(ctx, x, y, s, lit, t){
 }
 function drawGate(ctx, x, y, s, open, t, col){
   ctx.save(); ctx.translate(x, y);
-  ctx.fillStyle = '#8E86A4'; ctx.fillRect(-s * .46, -s * 1.05, s * .16, s * 1.05); ctx.fillRect(s * .3, -s * 1.05, s * .16, s * 1.05);
-  ctx.beginPath(); ctx.arc(0, -s * 1.02, s * .46, Math.PI, 0); ctx.lineTo(s * .3, -s * 1.02); ctx.arc(0, -s * 1.02, s * .3, 0, Math.PI, true); ctx.closePath(); ctx.fill();
+  const painted = imgOk(OBJ_ART.gate);
+  if (!painted){ ctx.fillStyle = '#8E86A4'; ctx.fillRect(-s * .46, -s * 1.05, s * .16, s * 1.05); ctx.fillRect(s * .3, -s * 1.05, s * .16, s * 1.05);
+  ctx.beginPath(); ctx.arc(0, -s * 1.02, s * .46, Math.PI, 0); ctx.lineTo(s * .3, -s * 1.02); ctx.arc(0, -s * 1.02, s * .3, 0, Math.PI, true); ctx.closePath(); ctx.fill(); }
   const gr = ctx.createRadialGradient(0, -s * .6, 2, 0, -s * .6, s * .5);
   if (open){ gr.addColorStop(0, 'rgba(255,255,255,.95)'); gr.addColorStop(1, col || 'rgba(140,220,255,.4)'); }
   else { gr.addColorStop(0, 'rgba(90,80,120,.6)'); gr.addColorStop(1, 'rgba(60,50,90,.4)'); }
   ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(-s * .3, 0); ctx.lineTo(-s * .3, -s * 1.02); ctx.arc(0, -s * 1.02, s * .3, Math.PI, 0); ctx.lineTo(s * .3, 0); ctx.closePath(); ctx.fill();
   if (open){ ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, -s * .55, s * .16 + Math.sin(t * 4) * 3, 0, 5); ctx.stroke(); }
   else { ctx.strokeStyle = '#5A5270'; ctx.lineWidth = 3; for (let i = -1; i <= 1; i++){ ctx.beginPath(); ctx.moveTo(i * s * .14, -s * 1.2); ctx.lineTo(i * s * .14, 0); ctx.stroke(); } }
+  if (painted) drawObjArt(ctx, 'gate', 0, s * .02, s * 1.33, s * 1.5);   // the carved stone arch goes over the light (or bars) inside it
   ctx.restore();
 }
 
@@ -1820,6 +1846,12 @@ function decorTile(g, kind, px, py, ts, h){
 }
 function wallTile(g, kind, px, py, ts, h, T, map, x, y){
   const cx = px + ts / 2, by = py + ts;
+  const box = PROP_BOX[kind];
+  if (box && imgOk(OBJ_ART[kind])){
+    const k = .9 + h * .16;
+    g.fillStyle = 'rgba(10,10,30,.18)'; g.beginPath(); g.ellipse(cx, by - ts * .1, ts * .4 * k, ts * .12, 0, 0, 7); g.fill();
+    drawObjArt(g, kind, cx + (h - .5) * ts * .08, by - ts * .04, ts * box[0] * k, ts * box[1] * k, h > .5); return;
+  }
   switch (kind){
     case 'tree': {
       g.fillStyle = '#4A3424'; g.fillRect(cx - ts * .1, by - ts * .5, ts * .2, ts * .5);
@@ -2168,6 +2200,18 @@ for (const k of NPC_ART){
 // regular enemies: one painting each (media/art/enemy), facing left like they stand in battle
 const ENEMY_ART = {}, ENEMY_FLY = { bat: 1, ashbat: 1, jelly: 1, wisp: 1, cloud: 1, crow: 1, eye: 1 };
 for (const k of Object.keys(ENEMIES)){ const im = new Image(); im.decoding = 'async'; im.src = `media/art/enemy/${k}.webp`; ENEMY_ART[k] = im; }
+// map props and objects (media/art/obj): wall props are baked into the map picture, so re-bake once one arrives
+const OBJ_ART = {}, PROP_BOX = { tree: [1.25, 1.38], maple: [1.25, 1.38], bigshroom: [1.1, 1.2], coral: [1, 1.1], rock: [.95, .9], basalt: [.9, 1.25], vent: [1, .9], crystal: [.9, 1.2], crag: [.9, 1.3], pillar: [.8, 1.15], voidpillar: [.85, 1.2] };
+for (const k of [...Object.keys(PROP_BOX), 'chest', 'chest-open', 'spring', 'gate', 'beacon']){
+  const im = new Image(); im.decoding = 'async'; im.src = `media/art/obj/${k}.webp`; OBJ_ART[k] = im;
+  if (PROP_BOX[k]) im.addEventListener('load', () => { if (typeof S !== 'undefined' && S) S.mapCanvas = null; }, { once: true });
+}
+// draws a painted object standing with its foot at (x, y), fitted in a w x h box; false if it isn't there
+function drawObjArt(g, k, x, y, w, h, flip){
+  const im = OBJ_ART[k]; if (!imgOk(im)) return false;
+  const r = Math.min(w / im.naturalWidth, h / im.naturalHeight), dw = im.naturalWidth * r, dh = im.naturalHeight * r;
+  g.save(); g.translate(x, y); if (flip) g.scale(-1, 1); g.drawImage(im, -dw / 2, -dh, dw, dh); g.restore(); return true;
+}
 const LOOK_KEY = new Map();   // look object -> art key
 for (const k of DRAGON_ART) LOOK_KEY.set(BOSSES[k] ? BOSSES[k].look : LOOKS[k], k);
 const LOOKS_RIGHT = { thornroot: 1, morg: 1, orwin: 1 };   // paintings whose head turns to the viewer's right
