@@ -2180,7 +2180,14 @@ function whenImg(im, fn){ if (im && !imgOk(im)) im.addEventListener('load', fn, 
 const ANIM_FRAMES = 8, ANIM_FPS = 8, DANIM = {};
 for (const k of ['sol', 'sprig', 'ripple', 'kindle', 'glint', 'jolt', 'thornroot-evil', 'maelra-evil', 'cindermaw-evil', 'vitrion-evil', 'tempestra-evil', 'morg-evil']){
   const im = new Image(); im.decoding = 'async'; im.src = `media/art/anim/${k}.webp`; DANIM[k] = im; }
+// side views for battle (o.side): allies painted looking right (1), the Hollow-held bosses looking left (-1)
+const SIDE_ART = { sol: 1, sprig: 1, ripple: 1, kindle: 1, glint: 1, jolt: 1, 'maelra-evil': -1, 'cindermaw-evil': -1, 'vitrion-evil': -1, 'tempestra-evil': -1 };
+for (const k in SIDE_ART){
+  const b = new Image(); b.decoding = 'async'; b.src = `media/art/dragon/${k}-side.webp`; DBODY[k + '-side'] = b;
+  const a = new Image(); a.decoding = 'async'; a.src = `media/art/anim/${k}-side.webp`; DANIM[k + '-side'] = a; }
 function drawPaintedDragon(g, k, cx, cy, size, t, o = {}){
+  const sk = k + '-side', side = o.side && SIDE_ART[k] && (imgOk(DANIM[sk]) || imgOk(DBODY[sk]));
+  if (side) k = sk;
   const an = !o.still && DANIM[k], anim = imgOk(an);   // wing-flap strip: ANIM_FRAMES frames side by side
   const im = anim ? an : dragonBody(k); if (!im) return false;
   const iw = anim ? im.naturalWidth / ANIM_FRAMES : im.naturalWidth, ih = im.naturalHeight;
@@ -2188,7 +2195,7 @@ function drawPaintedDragon(g, k, cx, cy, size, t, o = {}){
   const bw = size * (o.big ? 1.55 : 1.3) * grow, bh = size * (o.big ? 1.4 : 1.12) * grow;
   const r = Math.min(bw / iw, bh / ih), w = iw * r, h = ih * r;
   const bob = o.still ? 0 : Math.sin(t * 2.2) * size * (anim ? .02 : .035), breath = o.still || anim ? 1 : 1 + Math.sin(t * 2.6) * .012;
-  const flip = (o.face || 1) < 0 && LOOKS_RIGHT[k.replace('-evil', '')];   // turn it to face the other side
+  const flip = side ? (o.face || 1) * SIDE_ART[sk.slice(0, -5)] < 0 : (o.face || 1) < 0 && LOOKS_RIGHT[k.replace('-evil', '')];   // turn it to face the other side
   g.save();
   g.fillStyle = 'rgba(10,10,30,.22)'; g.beginPath(); g.ellipse(cx, cy + size * .46, w * (anim ? .2 : .3), size * .08, 0, 0, 7); g.fill();
   g.translate(cx, cy + size * .46 + bob); if (flip) g.scale(-1, 1); g.scale(1, breath);
@@ -2482,7 +2489,7 @@ function renderField(){
   const walking = !!S.moving;
   const ph = S.t * 12;
   const lead = G.active.find(id => G.party[id]) || (G.flags.sol ? 'sol' : null);
-  if (lead){ const [fx, fy] = follow(2); const dirR = fx <= S.px / TS ? 1 : -1; ents.push({ y: fy - .02, draw: () => { const dx = ox + fx * TS + TS / 2, dy = oy + fy * TS + TS * .55; if (!drawPaintedDragon(ctx, lead, dx, dy, TS * .62, S.t, { face: dirR })) drawDragon(ctx, dx, dy, TS * .5, LOOKS[DRAGONS[lead].look], S.t, { face: dirR, fast: walking, seed: 3 }); } }); }
+  if (lead){ const [fx, fy] = follow(2); const dirR = fx <= S.px / TS ? 1 : -1; ents.push({ y: fy - .02, draw: () => { const dx = ox + fx * TS + TS / 2, dy = oy + fy * TS + TS * .55; if (!drawPaintedDragon(ctx, lead, dx, dy, TS * .62, S.t, { face: dirR, side: true })) drawDragon(ctx, dx, dy, TS * .5, LOOKS[DRAGONS[lead].look], S.t, { face: dirR, fast: walking, seed: 3 }); } }); }
   { const [fx, fy] = follow(1); const d = G.dir; ents.push({ y: fy - .01, draw: () => { const kx = ox + fx * TS + TS / 2, ky = oy + fy * TS + TS * .92; if (!drawMapKid(ctx, kx, ky, TS * 1.02, G.other, d, ph + 3, walking)) drawKid(ctx, kx, ky, TS * 1.02, G.other, d, walking ? ph + 1.5 : 0); } }); }
   ents.push({ y: S.py / TS, draw: () => { const kx = ox + S.px + TS / 2, ky = oy + S.py + TS * .92; if (!drawMapKid(ctx, kx, ky, TS * 1.06, G.leader, G.dir, ph, walking)) drawKid(ctx, kx, ky, TS * 1.06, G.leader, G.dir, walking ? ph : 0); } });
   ents.sort((a, b) => a.y - b.y).forEach(e => e.draw());
@@ -2782,7 +2789,7 @@ function renderBattle(dt){
     if (e.fade != null){ e.fade -= dt * 2; if (e.fade <= 0) continue; ctx.globalAlpha = Math.max(0, e.fade); }
     e.kb = (e.kb || 0) * Math.exp(-dt * 9);
     const x = e.x + e.off.x + e.kb, y = e.y + e.off.y;
-    if (e.boss){ if (!drawPaintedDragon(ctx, e.kind + '-evil', x, y, e.size, S.t, { face: -1, big: true })) drawDragon(ctx, x, y, e.size, e.look, S.t, { face: -1, big: true, elder: e.kind !== 'morg', evil: true, aura: e.kind === 'morg' ? 'rgba(255,90,215,.28)' : 'rgba(120,60,200,.3)' }); }
+    if (e.boss){ if (!drawPaintedDragon(ctx, e.kind + '-evil', x, y, e.size, S.t, { face: -1, big: true, side: true })) drawDragon(ctx, x, y, e.size, e.look, S.t, { face: -1, big: true, elder: e.kind !== 'morg', evil: true, aura: e.kind === 'morg' ? 'rgba(255,90,215,.28)' : 'rgba(120,60,200,.3)' }); }
     else if (!drawPaintedEnemy(ctx, e.kind, x, y, e.size, S.t)) drawEnemy(ctx, e.kind, x, y, e.size, S.t, null);
     if (e.flashT > 0){ ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, e.flashT * 3) * .5; const fg = ctx.createRadialGradient(x, y, 2, x, y, e.size * .6); fg.addColorStop(0, '#FFFFFF'); fg.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(x, y, e.size * .6, 0, 7); ctx.fill(); ctx.restore(); e.flashT -= dt; }
     ctx.globalAlpha = 1;
@@ -2813,9 +2820,9 @@ function renderBattle(dt){
   for (const a of B.allies){
     a.kb = (a.kb || 0) * Math.exp(-dt * 9);
     const x = a.x + a.off.x + a.kb, y = a.y + a.off.y;
-    if (a.hp <= 0){ ctx.globalAlpha = .45; if (!drawPaintedDragon(ctx, a.id, x, y + a.size * .12, a.size, 0, { face: 1, still: true })) drawDragon(ctx, x, y + a.size * .12, a.size, a.look, 0, { face: 1, still: true }); ctx.globalAlpha = 1; continue; }
+    if (a.hp <= 0){ ctx.globalAlpha = .45; if (!drawPaintedDragon(ctx, a.id, x, y + a.size * .12, a.size, 0, { face: 1, still: true, side: true })) drawDragon(ctx, x, y + a.size * .12, a.size, a.look, 0, { face: 1, still: true }); ctx.globalAlpha = 1; continue; }
     if (B.cur === a){ const gl = ctx.createRadialGradient(x, y + a.size * .4, 2, x, y + a.size * .4, a.size * .8); gl.addColorStop(0, 'rgba(255,200,110,.45)'); gl.addColorStop(1, 'rgba(255,200,110,0)'); ctx.fillStyle = gl; ctx.beginPath(); ctx.ellipse(x, y + a.size * .4, a.size * .8, a.size * .26, 0, 0, 7); ctx.fill(); }
-    if (!drawPaintedDragon(ctx, a.id, x, y, a.size, S.t + a.x, { face: 1 })) drawDragon(ctx, x, y, a.size, a.look, S.t + a.x, { face: 1, seed: a.x });
+    if (!drawPaintedDragon(ctx, a.id, x, y, a.size, S.t + a.x, { face: 1, side: true })) drawDragon(ctx, x, y, a.size, a.look, S.t + a.x, { face: 1, seed: a.x });
     if (a.flashT > 0){ ctx.globalAlpha = Math.min(1, a.flashT * 3) * .5; ctx.fillStyle = '#FF6B57'; ctx.beginPath(); ctx.arc(x, y, a.size * .55, 0, 7); ctx.fill(); ctx.globalAlpha = 1; a.flashT -= dt; }
     if (a.buffs.stun > 0) stunStars(x, y - a.size * .7);
     if (a.buffs.guard > 0 || a.guardRound){ ctx.strokeStyle = 'rgba(127,211,255,.7)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, a.size * .62 + Math.sin(S.t * 3) * 2, 0, 7); ctx.stroke(); }
