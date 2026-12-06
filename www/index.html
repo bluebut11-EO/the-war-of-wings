@@ -1948,10 +1948,30 @@ function bgProps(theme){
   out.sort((a, b) => a.z - b.z);
   return (BG_PROPS[theme] = out);
 }
-function drawBattleBG(ctx, theme, W, H, t, groundY, cleared){
+// painted arena backdrops (media/art/bg): the picture's horizon (BG_HZ, as a share of its height) is set on the arena's horizon
+const BG_ART = {}, BG_HZ = { home: .46, hub: .5, forest: .58, coast: .52, volcano: .52, crystal: .56, thunder: .48, rift: .56 };
+for (const k in BG_HZ){ const im = new Image(); im.decoding = 'async'; im.src = `media/art/bg/${k}.webp`; BG_ART[k] = im; }
+function drawPaintedBG(ctx, theme, W, H, t, gy, cam){
+  const im = BG_ART[theme]; if (!imgOk(im)) return false;
+  const iw = im.naturalWidth, ih = im.naturalHeight, hz = BG_HZ[theme], m = 60;   // m: room for camera pans, zoom and shake
+  const hy = gy + (H - gy) * .1, w = W + m * 2, h = H + m * 2;
+  const sc = Math.max(w / iw, h / ih, (H + m - hy) / ((1 - hz) * ih), (hy + m) / (hz * ih));
+  const dw = iw * sc, dh = ih * sc;
+  ctx.drawImage(im, (W - dw) / 2 - cam * .25, hy - hz * dh, dw, dh);
+  if (theme === 'thunder'){ const ph = (t * .6) % 4; if (ph < .12 && FLASH){ ctx.fillStyle = `rgba(255,255,255,${.12 * FLASH})`; ctx.fillRect(-m, -m, W + m * 2, gy + m); } }
+  return true;
+}
+function drawBattleBG(ctx, theme, W, H, t, groundY, cleared, viewH){
   const T = THEMES[theme], X = BG_EXTRA[theme] || BG_EXTRA.home, cam = (B.cam && B.cam.x) || 0;
   const par = d => -cam * d;
   const gy = groundY, fh = H - gy;
+  if (drawPaintedBG(ctx, theme, W, viewH || H, t, gy, cam)){
+    const lg = ctx.createRadialGradient(W * .5, gy + fh * .4, 10, W * .5, gy + fh * .4, W * .7);
+    lg.addColorStop(0, hexA(X.sun, .12)); lg.addColorStop(1, hexA(X.sun, 0));
+    ctx.fillStyle = lg; ctx.fillRect(-60, gy, W + 120, fh + 60);
+    if (T.tint && !cleared){ ctx.fillStyle = T.tint; ctx.globalAlpha = .6; ctx.fillRect(-60, -60, W + 120, H + 120); ctx.globalAlpha = 1; }
+    return;
+  }
   // sky + sun glow
   const gr = ctx.createLinearGradient(0, -40, 0, gy);
   gr.addColorStop(0, T.sky[1]); gr.addColorStop(1, T.sky[0]);
@@ -2818,7 +2838,7 @@ function renderBattle(dt){
   B.shake = Math.max(0, B.shake - dt * 40);
   ctx.save();
   ctx.translate(VW / 2, fh * .45); ctx.scale(cam.z, cam.z); ctx.translate(-VW / 2 + sx, -fh * .45 + sy);
-  drawBattleBG(ctx, B.theme, VW, VH, S.t, B.groundY || VH * .3, B.cleared);
+  drawBattleBG(ctx, B.theme, VW, VH, S.t, B.groundY || VH * .3, B.cleared, fh);
   ctx.save(); ctx.translate(-cam.x * .5, 0);
   // ambient weather in the arena
   const T = THEMES[B.theme];

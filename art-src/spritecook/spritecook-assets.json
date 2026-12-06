@@ -756,5 +756,56 @@
       "sha12": "5e588187dcf5",
       "label": "beacon"
     }
+  ],
+  "bg_note": "Battle backdrops per theme (game: media/art/bg/<theme>.webp); BG_HZ in index.html holds each picture horizon.",
+  "bg": [
+    {
+      "file": "bg/home.png",
+      "asset_id": "ca60a7e7-8c68-4b4c-8006-525ce3f535a0",
+      "sha12": "77b8caef91e8",
+      "label": "home battle backdrop"
+    },
+    {
+      "file": "bg/hub.png",
+      "asset_id": "f0473e3b-922f-4990-8bf7-aeaf89117b80",
+      "sha12": "ad3aea223d6d",
+      "label": "hub battle backdrop"
+    },
+    {
+      "file": "bg/forest.png",
+      "asset_id": "9fe14a62-38d7-49fd-85b6-32e258b952be",
+      "sha12": "7bfc6bed9e22",
+      "label": "forest battle backdrop"
+    },
+    {
+      "file": "bg/coast.png",
+      "asset_id": "f08ab521-46d2-4810-94a1-e5878e3845f0",
+      "sha12": "b97d1b8d8570",
+      "label": "coast battle backdrop"
+    },
+    {
+      "file": "bg/volcano.png",
+      "asset_id": "a6e38744-e1e0-4ed8-8c1d-db53b0979570",
+      "sha12": "32c09c559601",
+      "label": "volcano battle backdrop"
+    },
+    {
+      "file": "bg/crystal.png",
+      "asset_id": "6c5d737e-69e9-4ce7-a04d-c8227a822171",
+      "sha12": "d8419e6d04d3",
+      "label": "crystal battle backdrop"
+    },
+    {
+      "file": "bg/thunder.png",
+      "asset_id": "b52947a5-e301-4287-8771-0547b64bbcf8",
+      "sha12": "7bfb0d37b926",
+      "label": "thunder battle backdrop"
+    },
+    {
+      "file": "bg/rift.png",
+      "asset_id": "6488f9cb-fbb1-4ecc-8565-3905430f74e4",
+      "sha12": "b981258e2d20",
+      "label": "rift battle backdrop"
+    }
   ]
 }
