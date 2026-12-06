@@ -2245,7 +2245,8 @@ const ANIM_FRAMES = 8, ANIM_FPS = 8, DANIM = {};
 for (const k of ['sol', 'sprig', 'ripple', 'kindle', 'glint', 'jolt', 'thornroot-evil', 'maelra-evil', 'cindermaw-evil', 'vitrion-evil', 'tempestra-evil', 'morg-evil']){
   const im = new Image(); im.decoding = 'async'; im.src = `media/art/anim/${k}.webp`; DANIM[k] = im; }
 // side views for battle (o.side): allies painted looking right (1), the Hollow-held bosses looking left (-1)
-const SIDE_ART = { sol: 1, sprig: 1, ripple: 1, kindle: 1, glint: 1, jolt: 1, 'maelra-evil': -1, 'cindermaw-evil': -1, 'vitrion-evil': -1, 'tempestra-evil': -1 };
+const SIDE_ART = { sol: 1, sprig: 1, ripple: 1, kindle: 1, glint: 1, jolt: 1, 'maelra-evil': -1, 'cindermaw-evil': -1, 'vitrion-evil': -1, 'tempestra-evil': -1, 'thornroot-evil': -1, 'morg-evil': -1 };
+const SIDE_FIT = { 'maelra-evil-side': .84 };
 for (const k in SIDE_ART){
   const b = new Image(); b.decoding = 'async'; b.src = `media/art/dragon/${k}-side.webp`; DBODY[k + '-side'] = b;
   const a = new Image(); a.decoding = 'async'; a.src = `media/art/anim/${k}-side.webp`; DANIM[k + '-side'] = a; }
@@ -2256,7 +2257,8 @@ function drawPaintedDragon(g, k, cx, cy, size, t, o = {}){
   const im = anim ? an : dragonBody(k); if (!im) return false;
   const iw = anim ? im.naturalWidth / ANIM_FRAMES : im.naturalWidth, ih = im.naturalHeight;
   const grow = anim ? 1.18 : 1;   // the flap strip is framed around the open wings, so let it fill a little more
-  const bw = size * (o.big ? 1.55 : 1.3) * grow, bh = size * (o.big ? 1.4 : 1.12) * grow;
+  const fit = side && SIDE_FIT[sk] || 1;   // tall coiled poses get a little less room so the head stays under the name tag
+  const bw = size * (o.big ? 1.55 : 1.3) * grow * fit, bh = size * (o.big ? 1.4 : 1.12) * grow * fit;
   const r = Math.min(bw / iw, bh / ih), w = iw * r, h = ih * r;
   const bob = o.still ? 0 : Math.sin(t * 2.2) * size * (anim ? .02 : .035), breath = o.still || anim ? 1 : 1 + Math.sin(t * 2.6) * .012;
   const flip = side ? (o.face || 1) * SIDE_ART[sk.slice(0, -5)] < 0 : (o.face || 1) < 0 && LOOKS_RIGHT[k.replace('-evil', '')];   // turn it to face the other side
