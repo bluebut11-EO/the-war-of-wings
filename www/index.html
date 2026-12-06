@@ -1446,6 +1446,24 @@ const KID_LOOK = {
   hajun: { top: '#3D6FD8', topDark: '#2A4FA3', legs: '#2E3346', hair: '#2A211C', shoes: '#F2F2F2' },
   hana:  { top: '#FFC23D', topDark: '#D99A1C', legs: '#E8607A', hair: '#4A2E22', shoes: '#FFFFFF' },
 };
+// painted map figures (SpriteCook): media/art/map/<kid>-<down|up|right>.webp standing, '-walk' = ANIM_FRAMES-frame strip; left mirrors right
+const KIDMAP = {};
+for (const who of ['hajun', 'hana']){ KIDMAP[who] = {};
+  for (const d of ['down', 'up', 'right']) for (const v of ['', '-walk']){ const im = new Image(); im.decoding = 'async'; im.src = `media/art/map/${who}-${d}${v}.webp`; KIDMAP[who][d + v] = im; } }
+function drawMapKid(ctx, x, y, s, who, dir, phase, walking){
+  const side = dir === 'left' || dir === 'right', d = side ? 'right' : dir, set = KIDMAP[who];
+  if (!set) return false;
+  const walk = walking && imgOk(set[d + '-walk']), im = walk ? set[d + '-walk'] : set[d];
+  if (!imgOk(im)) return false;
+  const iw = walk ? im.naturalWidth / ANIM_FRAMES : im.naturalWidth, ih = im.naturalHeight;
+  const h = s * 1.12, w = iw * h / ih;
+  ctx.save(); ctx.translate(x, y);
+  ctx.fillStyle = 'rgba(10,10,30,.25)'; ctx.beginPath(); ctx.ellipse(0, 0, s * .2, s * .07, 0, 0, 7); ctx.fill();
+  if (dir === 'left') ctx.scale(-1, 1);
+  if (walk){ const f = ((Math.floor(phase / (Math.PI * 2) * ANIM_FRAMES) % ANIM_FRAMES) + ANIM_FRAMES) % ANIM_FRAMES; ctx.drawImage(im, f * iw, 0, iw, ih, -w / 2, -h, w, h); }
+  else ctx.drawImage(im, -w / 2, -h, w, h * (1 + Math.sin(S.t * 2.4 + x) * .008));
+  ctx.restore(); return true;
+}
 function drawKid(ctx, x, y, s, who, dir, phase){
   // x,y = feet center; s = height in px
   const K = KID_LOOK[who], u = s / 40;
@@ -2125,8 +2143,8 @@ for (const k of DRAGON_ART) for (const v of BOSSES[k] ? [k, k + '-evil'] : [k]){
   const b = new Image(); b.decoding = 'async'; b.src = `media/art/dragon/${v}.webp`; DBODY[v] = b;
   const f = new Image(); f.decoding = 'async'; f.src = `media/art/face/${v}.webp`; DFACE[v] = f;
 }
-// Orwin and each village's dragon: map body (media/art/npc) and dialogue face; villagers are keyed by region
-const NPC_ART = ['orwin', 'villager-forest', 'villager-coast', 'villager-volcano', 'villager-crystal', 'villager-thunder'];
+// Orwin, Toby and each village's dragon: map body (media/art/npc) and dialogue face; villagers are keyed by region
+const NPC_ART = ['orwin', 'toby', 'villager-forest', 'villager-coast', 'villager-volcano', 'villager-crystal', 'villager-thunder'];
 for (const k of NPC_ART){
   const b = new Image(); b.decoding = 'async'; b.src = `media/art/npc/${k}.webp`; DBODY[k] = b;
   const f = new Image(); f.decoding = 'async'; f.src = `media/art/face/${k}.webp`; DFACE[k] = f;
@@ -2189,7 +2207,7 @@ function speakerInfo(who){
     case 'orwin': return { name: tr('n.orwin'), look: LOOKS.orwin, art: 'orwin' };
     case 'hajun': case 'hana': return { name: KO[who], kid: who };
     case 'morg': return { name: tr('n.morg'), look: BOSSES.morg.look, evil: false };
-    case 'toby': return { name: tr('n.toby'), raccoon: true };
+    case 'toby': return { name: tr('n.toby'), raccoon: true, art: 'toby' };
     default: if (DRAGONS[who]) return { name: DRAGONS[who].name, look: LOOKS[DRAGONS[who].look] }; return { name: '', narr: true };
   }
 }
@@ -2448,9 +2466,9 @@ function renderField(){
   const walking = !!S.moving;
   const ph = S.t * 12;
   const lead = G.active.find(id => G.party[id]) || (G.flags.sol ? 'sol' : null);
-  if (lead){ const [fx, fy] = follow(2); const dirR = fx <= S.px / TS ? 1 : -1; ents.push({ y: fy - .02, draw: () => drawDragon(ctx, ox + fx * TS + TS / 2, oy + fy * TS + TS * .55, TS * .5, LOOKS[DRAGONS[lead].look], S.t, { face: dirR, fast: walking, seed: 3 }) }); }
-  { const [fx, fy] = follow(1); const d = G.dir; ents.push({ y: fy - .01, draw: () => drawKid(ctx, ox + fx * TS + TS / 2, oy + fy * TS + TS * .92, TS * 1.02, G.other, d, walking ? ph + 1.5 : 0) }); }
-  ents.push({ y: S.py / TS, draw: () => drawKid(ctx, ox + S.px + TS / 2, oy + S.py + TS * .92, TS * 1.06, G.leader, G.dir, walking ? ph : 0) });
+  if (lead){ const [fx, fy] = follow(2); const dirR = fx <= S.px / TS ? 1 : -1; ents.push({ y: fy - .02, draw: () => { const dx = ox + fx * TS + TS / 2, dy = oy + fy * TS + TS * .55; if (!drawPaintedDragon(ctx, lead, dx, dy, TS * .62, S.t, { face: dirR })) drawDragon(ctx, dx, dy, TS * .5, LOOKS[DRAGONS[lead].look], S.t, { face: dirR, fast: walking, seed: 3 }); } }); }
+  { const [fx, fy] = follow(1); const d = G.dir; ents.push({ y: fy - .01, draw: () => { const kx = ox + fx * TS + TS / 2, ky = oy + fy * TS + TS * .92; if (!drawMapKid(ctx, kx, ky, TS * 1.02, G.other, d, ph + 3, walking)) drawKid(ctx, kx, ky, TS * 1.02, G.other, d, walking ? ph + 1.5 : 0); } }); }
+  ents.push({ y: S.py / TS, draw: () => { const kx = ox + S.px + TS / 2, ky = oy + S.py + TS * .92; if (!drawMapKid(ctx, kx, ky, TS * 1.06, G.leader, G.dir, ph, walking)) drawKid(ctx, kx, ky, TS * 1.06, G.leader, G.dir, walking ? ph : 0); } });
   ents.sort((a, b) => a.y - b.y).forEach(e => e.draw());
   // tint + ambient
   if (T.tint && !G.flags['clear_' + m.id]){ ctx.fillStyle = T.tint; ctx.fillRect(0, 0, VW, VH); }
@@ -2477,7 +2495,7 @@ function drawObj(o, x, y){
     case 'boss': { const b = BOSSES[o.id]; if (!drawPaintedDragon(ctx, o.id + '-evil', x, y - TS * .7, TS * 1.05, S.t, { face: 1, big: true })) drawDragon(ctx, x, y - TS * .7, TS * 1.05, b.look, S.t, { face: 1, big: true, evil: true, aura: 'rgba(120,60,200,.35)', elder: true }); break; }
     case 'npc': {
       if (o.id === 'orwin'){ if (!drawPaintedDragon(ctx, 'orwin', x, y - TS * .5, TS * 1.02, S.t * .6, { face: x > VW / 2 ? -1 : 1 })) drawDragon(ctx, x, y - TS * .5, TS * .8, LOOKS.orwin, S.t * .6, { face: x > VW / 2 ? -1 : 1, elder: true, glasses: true, still: true }); }
-      else if (o.id === 'toby') drawRaccoon(ctx, x, y - TS * .02, TS * .95, S.t);
+      else if (o.id === 'toby'){ if (!drawPaintedDragon(ctx, 'toby', x, y - TS * .5, TS * .72, S.t * .6, { face: -1 })) drawRaccoon(ctx, x, y - TS * .02, TS * .95, S.t); }
       else if (o.id === 'villager' && R){ if (!drawPaintedDragon(ctx, 'villager-' + m.id, x, y - TS * .48, TS * .92, S.t * .6, { face: -1 })) drawDragon(ctx, x, y - TS * .48, TS * .66, villagerLook(R), S.t, { face: -1, still: true, big: true, seed: 2 }); }
       else if (o.id === 'partner' && R && R.partner){ if (!drawPaintedDragon(ctx, R.partner, x, y - TS * .42, TS * .62, S.t, { face: 1 })) drawDragon(ctx, x, y - TS * .42, TS * .52, LOOKS[R.partner], S.t, { face: 1, seed: 5 }); }
       break; }

@@ -327,6 +327,42 @@
    "asset_id": "e78d19fc-4550-4df3-b607-31d8ab9c2c5c",
    "sha12": "afffcd315f1b",
    "label": "morg-evil wing flap"
+  },
+  {
+   "file": "anim/hajun-down-walk-sheet.webp",
+   "asset_id": "3c63bfa9-f5d6-4766-9a32-83640a73a808",
+   "sha12": "00eca4b7a86a",
+   "label": "hajun-down walk"
+  },
+  {
+   "file": "anim/hajun-up-walk-sheet.webp",
+   "asset_id": "d345b337-f058-4d61-a355-f4a072b753cd",
+   "sha12": "d61af9087380",
+   "label": "hajun-up walk"
+  },
+  {
+   "file": "anim/hajun-right-walk-sheet.webp",
+   "asset_id": "1fbb501d-cab5-4a27-8729-5bdaa304720c",
+   "sha12": "f2adfcb3f28a",
+   "label": "hajun-right walk"
+  },
+  {
+   "file": "anim/hana-down-walk-sheet.webp",
+   "asset_id": "9bdfd951-392c-4a02-91f0-9efaeccbb7b1",
+   "sha12": "f5ba91c33d38",
+   "label": "hana-down walk"
+  },
+  {
+   "file": "anim/hana-up-walk-sheet.webp",
+   "asset_id": "37f731d9-9224-4f87-a4b1-1e000b7904b0",
+   "sha12": "a7b3ff257f45",
+   "label": "hana-up walk"
+  },
+  {
+   "file": "anim/hana-right-walk-sheet.webp",
+   "asset_id": "e2a9f196-b344-4942-8da5-af0b3be52f5f",
+   "sha12": "47ace195ab66",
+   "label": "hana-right walk"
   }
  ],
  "npc_note": "Orwin and the five village dragons. Game copies: www/media/art/npc/ (map, 400px) and www/media/art/face/ (dialogue, 256px crop).",
@@ -366,6 +402,12 @@
    "asset_id": "fade6fc6-4c52-4eda-9553-df754d394416",
    "sha12": "4caff1264f2b",
    "label": "villager-thunder"
+  },
+  {
+   "file": "npc/toby.png",
+   "asset_id": "6ae5cde1-bebb-4d64-b5d9-e997cf50d4cb",
+   "sha12": "45cf8c99ebb9",
+   "label": "toby"
   }
  ],
  "enemies_note": "Regular enemies (ENEMIES keys). Game copies: www/media/art/enemy/ (300px, facing left).",
@@ -447,6 +489,45 @@
    "asset_id": "71649629-c0c7-477b-aa34-137018a5980a",
    "sha12": "31ceb3f720c7",
    "label": "eye"
+  }
+ ],
+ "map_note": "Chibi map figures of the kids (front 'down', back 'up', side 'right'; left is mirrored). Each still was animated into an 8-frame walk (anim/<name>-walk-sheet.webp, not committed). Game copies: www/media/art/map/.",
+ "map": [
+  {
+   "file": "map/hajun-down.png",
+   "asset_id": "f32e7302-91b4-455a-ba04-a38633c5cb8e",
+   "sha12": "f134fc58a73a",
+   "label": "hajun-down"
+  },
+  {
+   "file": "map/hajun-up.png",
+   "asset_id": "ea2866a8-d387-4b3a-ae7a-2ba51a954469",
+   "sha12": "bd71dc272658",
+   "label": "hajun-up"
+  },
+  {
+   "file": "map/hajun-right.png",
+   "asset_id": "cb598913-9e82-4dd6-92fe-6f17d48264bb",
+   "sha12": "9b1d41370d62",
+   "label": "hajun-right"
+  },
+  {
+   "file": "map/hana-down.png",
+   "asset_id": "5aba84f8-519f-431c-91be-f2f9879711f4",
+   "sha12": "30a35fbbc536",
+   "label": "hana-down"
+  },
+  {
+   "file": "map/hana-up.png",
+   "asset_id": "ffd59be8-7c10-4532-ab19-7ee07bd7c2ea",
+   "sha12": "0ade25c07405",
+   "label": "hana-up"
+  },
+  {
+   "file": "map/hana-right.png",
+   "asset_id": "ac87f728-49c1-4d39-b2a8-7fe463c2dd06",
+   "sha12": "12c0cd8ff1fd",
+   "label": "hana-right"
   }
  ]
 }
