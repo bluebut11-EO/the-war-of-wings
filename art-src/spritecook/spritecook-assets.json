@@ -807,5 +807,14 @@
       "sha12": "b981258e2d20",
       "label": "rift battle backdrop"
     }
+  ],
+  "icon_note": "App icon painting; www/icons/* and store/icon-512.png are cut from it (rounded 192/512, square 1024 and apple-touch, maskable at 86% on the sky colour).",
+  "icon": [
+    {
+      "file": "icon/icon.png",
+      "asset_id": "5434e3ac-4700-47ea-beea-d80b7735e8bf",
+      "sha12": "73e7c21c0a0a",
+      "label": "app icon: Sol in the night sky"
+    }
   ]
 }
