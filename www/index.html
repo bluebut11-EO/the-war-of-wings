@@ -397,7 +397,7 @@ function chordNotes(name){
    inst names a timbre for each layer; drums: k kick, s snare, h hat, o open hat, x kick+hat, t taiko, c clap, r rim, m shaker.
    drums2 / arp only play when the scene is tense (intensity 2) or when arpLv allows. */
 /* Orchestral recordings of the tracks below (js/bgm.js): track name -> loop length in seconds. */
-const BGM_FILES = {};
+const BGM_FILES = {"title": 48.0, "home": 38.4, "hub": 45.7143, "forest": 36.9231, "coast": 33.1034, "volcano": 32.0, "crystal": 42.6667, "thunder": 29.0909, "rift": 54.8571, "battle": 25.2632, "boss": 24.0, "final": 22.8571, "victory": 10.2857, "ending": 49.2308};
 const TRACKS = {
   title: { bpm: 80, inst: { lead: 'flute', bass: 'sub', pad: 'strings', arp: 'harp' }, mix: { lead: .15, bass: .2, pad: .075, arp: .05 }, arpLv: 1, arpMode: 'updown', reverb: .5, delay: .25, cutoff: 3000,
     chords: 'D A Bm G D A G A',
