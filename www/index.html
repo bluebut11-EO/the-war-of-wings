@@ -256,6 +256,7 @@ html[lang=en] #title .logo .ko{font-size:16px;letter-spacing:.14em}
 </div>
 
 <script src="js/strings.js"></script>
+<script src="js/bgm.js"></script>
 <script>
 (() => {
 /* Title art & motion: local media/ copy first, online copy second, drawn title if both fail. */
@@ -395,6 +396,8 @@ function chordNotes(name){
    mel/bass = A section, mel2/bass2/chords2 = B section (A and B alternate).
    inst names a timbre for each layer; drums: k kick, s snare, h hat, o open hat, x kick+hat, t taiko, c clap, r rim, m shaker.
    drums2 / arp only play when the scene is tense (intensity 2) or when arpLv allows. */
+/* Orchestral recordings of the tracks below (js/bgm.js): track name -> loop length in seconds. */
+const BGM_FILES = {};
 const TRACKS = {
   title: { bpm: 80, inst: { lead: 'flute', bass: 'sub', pad: 'strings', arp: 'harp' }, mix: { lead: .15, bass: .2, pad: .075, arp: .05 }, arpLv: 1, arpMode: 'updown', reverb: .5, delay: .25, cutoff: 3000,
     chords: 'D A Bm G D A G A',
@@ -615,6 +618,7 @@ const AudioSys = {
     this.master = c.createGain(); this.master.gain.value = .9; this.master.connect(comp);
     this.duckNode = c.createGain(); this.duckNode.gain.value = 1; this.duckNode.connect(this.master);
     this.music = c.createGain(); this.music.gain.value = this.musicGain(); this.music.connect(this.duckNode);
+    if (window.BGM){ BGM.init(c, this.music, BGM_FILES, 'media/music/'); BGM.prefetch(['title', 'home', 'battle']); }
     this.sfxBus = c.createGain(); this.sfxBus.gain.value = this.sfxGain(); this.sfxBus.connect(this.master);
     // reverb: a convolver fed with a generated impulse (decaying stereo noise)
     this.reverb = c.createConvolver(); this.reverb.buffer = this.makeIR(2.6, 2.4);
@@ -673,7 +677,7 @@ const AudioSys = {
     if (this.cur && this.cur.name === name && !onEnd) return;
     const c = this.ctx, now = c.currentTime;
     if (this.cur){ const g = this.cur.gain; g.gain.cancelScheduledValues(now); g.gain.setTargetAtTime(0, now, .25); const old = this.cur; setTimeout(() => { try { old.gain.disconnect(); } catch(e){} }, 2500); }
-    const def = TRACKS[name]; if (!def){ this.cur = null; return; }
+    const def = TRACKS[name]; if (!def){ this.cur = null; if (window.BGM) BGM.stop(); return; }
     const gain = c.createGain(); gain.gain.value = 0; gain.gain.setTargetAtTime(1, now + .05, .35); gain.connect(this.music);
     const filt = c.createBiquadFilter(); filt.type = 'lowpass'; filt.frequency.value = def.cutoff; filt.Q.value = .5; filt.connect(gain);
     const rs = c.createGain(); rs.gain.value = def.reverb ?? .35; gain.connect(rs); rs.connect(this.revIn);
@@ -683,8 +687,14 @@ const AudioSys = {
     layers.bass.gain.value = 1; layers.pad.gain.value = 1;
     const t = { name, def, gain, filt, layers, step: 0, next: now + .1, onEnd, done: false };
     this.cur = t; this.applyLayers(t);
+    // orchestral file for this track: the code music above plays only until the file is ready
+    if (window.BGM && BGM.has(name)){
+      BGM.play(name, { loop: def.loop !== false,
+        onStart: () => { if (this.cur !== t) return; t.done = true; t.gain.gain.cancelScheduledValues(c.currentTime); t.gain.gain.setTargetAtTime(0, c.currentTime, .15); },
+        onEnd: () => { if (this.cur === t){ this.cur = null; if (onEnd) onEnd(); } } });
+    } else if (window.BGM) BGM.stop();
   },
-  stop(){ if (!this.cur || !this.ctx) return; const g = this.cur.gain; g.gain.setTargetAtTime(0, this.ctx.currentTime, .25); this.cur = null; },
+  stop(){ if (window.BGM) BGM.stop(); if (!this.cur || !this.ctx) return; const g = this.cur.gain; g.gain.setTargetAtTime(0, this.ctx.currentTime, .25); this.cur = null; },
   tick(){
     const c = this.ctx, t = this.cur; if (!c || !t || t.done || c.state !== 'running') return;
     const stepDur = 60 / t.def.bpm / 2, total = t.def.steps * t.def.sections;
