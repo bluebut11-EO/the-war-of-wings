@@ -86,8 +86,10 @@ html[lang=en] #title .logo .ko{font-size:16px;letter-spacing:.14em}
 #hud .scales{display:flex;gap:4px;padding:8px 10px;border-radius:12px;background:var(--night);border:2px solid var(--edge)}
 #hud .scales i{width:12px;height:12px;transform:rotate(45deg);border-radius:2px;background:#3A4270;display:block}
 #hud .spacer{flex:1}
-#menuBtn{pointer-events:auto;width:46px;height:46px;border-radius:12px;background:var(--night);border:2px solid var(--edge);display:grid;place-items:center}
+#menuBtn{pointer-events:auto;height:46px;padding:0 14px 0 10px;border-radius:12px;background:var(--night);border:2px solid var(--dawn);display:flex;align-items:center;gap:6px;font-size:16px;color:#F4EFE2;flex:none}
 #menuBtn svg{width:22px;height:22px}
+.quick{display:flex;gap:8px;margin-bottom:6px}.quick .btn{flex:1;min-height:48px;font-size:16px}
+.quickNote{font-size:13px;color:var(--muted);margin-bottom:12px}
 #pad{position:absolute;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));width:156px;height:156px;touch-action:none}
 #pad button{position:absolute;width:52px;height:52px;border-radius:14px;background:rgba(20,24,48,.72);border:2px solid rgba(127,140,214,.6);display:grid;place-items:center}
 #pad button:active,#pad button.on{background:rgba(255,181,71,.55)}
@@ -199,7 +201,7 @@ html[lang=en] #title .logo .ko{font-size:16px;letter-spacing:.14em}
     <div class="loc" id="locName"></div>
     <div class="scales" id="scaleIcons" data-i18n-aria="aria.scales"><i></i><i></i><i></i><i></i><i></i></div>
     <span class="spacer"></span>
-    <button id="menuBtn" data-i18n-aria="aria.menu"><svg viewBox="0 0 22 22"><rect x="3" y="4" width="16" height="3" rx="1.5" fill="#F4EFE2"/><rect x="3" y="10" width="16" height="3" rx="1.5" fill="#F4EFE2"/><rect x="3" y="16" width="16" height="3" rx="1.5" fill="#F4EFE2"/></svg></button>
+    <button id="menuBtn" data-i18n-aria="aria.menu"><svg viewBox="0 0 22 22"><rect x="3" y="4" width="16" height="3" rx="1.5" fill="#F4EFE2"/><rect x="3" y="10" width="16" height="3" rx="1.5" fill="#F4EFE2"/><rect x="3" y="16" width="16" height="3" rx="1.5" fill="#F4EFE2"/></svg><span data-i18n="ui.menu">Menu</span></button>
   </div>
   <div id="goal" hidden><b data-i18n="ui.goal">Goal</b><span id="goalText"></span></div>
   <div id="pad" hidden>
@@ -2109,7 +2111,7 @@ const SAVE_KEY = 'wow-save-v1';
 let G = null;            // saved game state
 const S = {               // runtime
   mode: 'title', busy: false, t: 0, map: null, mapCanvas: null, mapTS: 0,
-  px: 0, py: 0, moving: null, held: null, trail: [], amb: [], lastSpringKey: null, toastTimer: 0, flash: 0,
+  px: 0, py: 0, moving: null, path: null, held: null, trail: [], amb: [], lastSpringKey: null, toastTimer: 0, flash: 0,
 };
 
 function hasBatchim(w){ const c = w.charCodeAt(w.length - 1); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 !== 0; }
@@ -2155,7 +2157,7 @@ function toast(msg, ms = 2200){
   clearTimeout(S.toastTimer); S.toastTimer = setTimeout(() => { el.style.opacity = 0; setTimeout(() => { el.hidden = true; }, 300); }, TIME.fast ? 0 : ms);
 }
 async function fade(on){ $('fade').classList.toggle('on', on); await sleep(380); }
-function setFieldUI(on){ $('hud').hidden = !on; $('pad').hidden = !on; $('aBtn').hidden = !on; $('goal').hidden = !on || !$('goalText').textContent; }
+function setFieldUI(on){ $('hud').hidden = !on; $('pad').hidden = !on || !showPad; $('aBtn').hidden = !on || !showPad; $('goal').hidden = !on || !$('goalText').textContent; }
 /* ---------- short goals: always one clear next step on screen ---------- */
 function currentGoal(){
   if (!G) return '';
@@ -2451,8 +2453,78 @@ $('menuBtn').addEventListener('click', () => { if (S.mode === 'field' && !S.busy
 cv.addEventListener('pointerdown', e => {
   AudioSys.init();
   if (S.mode === 'battle') return battleCanvasTap(e);
-  if (!$('dlg').hidden && DLG.resolve){ dlgAdvance(); }
+  if (!$('dlg').hidden && DLG.resolve){ dlgAdvance(); return; }
+  if (S.mode === 'field' && !S.busy && $('dlg').hidden && $('menu').hidden && $('shop').hidden) fieldTap(e);
 });
+
+/* ---------- tap to move: tap a spot to walk there; tap a friend, chest or gate to walk up to it and use it ---------- */
+const PAD_KEY = 'wow-pad';
+let showPad = !!store.get(PAD_KEY, false); // arrow buttons + A are optional (Settings); keyboard always works
+function fieldTap(e){
+  const m = S.map, r = cv.getBoundingClientRect(), [camX, camY] = fieldCam();
+  const fx = (e.clientX - r.left + camX) / TS, fy = (e.clientY - r.top + camY) / TS, tx = Math.floor(fx), ty = Math.floor(fy);
+  const usable = o => o && o.type !== 'spring';
+  let o = objAt(m, tx, ty), ex = exitAt(m, tx, ty);
+  if (!usable(o) && !ex){ // characters stand on their tile and reach up into the one above it
+    const b = objAt(m, tx, ty + 1);
+    if (usable(b) && (fy - ty > .4 || b.type === 'boss' || b.type === 'beacon')) o = b;
+  }
+  const near = (x, y) => [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]].filter(([a, b]) => walkable(m, a, b) && !exitAt(m, a, b));
+  let goals, target, mark;
+  if (usable(o)){ goals = near(o.x, o.y); target = [o.x, o.y]; mark = target; }
+  else if (ex && ex.req && !G.flags[ex.req]){ goals = near(ex.x, ex.y); target = [ex.x, ex.y]; mark = target; }
+  else if (ex || walkable(m, tx, ty)){ goals = [[tx, ty]]; mark = [tx, ty]; }
+  else { // a wall or water: go to the closest open spot next to it
+    for (let rr = 1; rr <= 2 && !(goals && goals.length); rr++){
+      goals = [];
+      for (let y = ty - rr; y <= ty + rr; y++) for (let x = tx - rr; x <= tx + rr; x++) if (Math.abs(x - tx) + Math.abs(y - ty) === rr && walkable(m, x, y) && !exitAt(m, x, y)) goals.push([x, y]);
+    }
+  }
+  if (!goals || !goals.length) return;
+  const steps = findPath(goals);
+  if (!steps){ AudioSys.sfx('bump'); return; }
+  const end = steps.length ? steps[steps.length - 1] : [G.x, G.y];
+  let face = null;
+  if (target){ const dx = target[0] - end[0], dy = target[1] - end[1]; face = dx > 0 ? 'right' : dx < 0 ? 'left' : dy > 0 ? 'down' : 'up'; }
+  S.path = { steps, face, mark: mark || end };
+  if (!steps.length && !face) S.path = null;
+  AudioSys.sfx('select');
+}
+// cheapest walk to any goal tile (tall grass costs a little more, so a tap walk skirts it when that is not far);
+// never steps through a gate unless the gate is where you are going
+function findPath(goals){
+  const m = S.map, W = m.w, start = G.y * W + G.x, want = new Set(goals.map(([x, y]) => y * W + x));
+  const dist = new Map([[start, 0]]), prev = new Map(), open = [[0, start]];
+  while (open.length){
+    let bi = 0; for (let i = 1; i < open.length; i++) if (open[i][0] < open[bi][0]) bi = i;
+    const [d, cur] = open.splice(bi, 1)[0];
+    if (d > dist.get(cur)) continue;
+    const cx = cur % W, cy = (cur - cx) / W;
+    if (want.has(cur)){ const path = []; for (let k = cur; k !== start; k = prev.get(k)) path.unshift([k % W, Math.floor(k / W)]); return path; }
+    if (cur !== start && exitAt(m, cx, cy)) continue;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]){
+      const nx = cx + dx, ny = cy + dy, nk = ny * W + nx;
+      if (!walkable(m, nx, ny)) continue;
+      const ex = exitAt(m, nx, ny);
+      if (ex && ((ex.req && !G.flags[ex.req]) || !want.has(nk))) continue;
+      const nd = d + (tileAt(m, nx, ny) === ',' ? 2 : 1);
+      if (nd < (dist.has(nk) ? dist.get(nk) : Infinity)){ dist.set(nk, nd); prev.set(nk, cur); open.push([nd, nk]); }
+    }
+  }
+  return null;
+}
+function stepPath(){
+  const P = S.path;
+  if (P.steps.length){
+    const [nx, ny] = P.steps.shift();
+    if (Math.abs(nx - G.x) + Math.abs(ny - G.y) !== 1){ S.path = null; return; }
+    tryMove(nx > G.x ? 'right' : nx < G.x ? 'left' : ny > G.y ? 'down' : 'up');
+    if (!S.moving) S.path = null; // something is in the way now
+    return;
+  }
+  S.path = null;
+  if (P.face){ G.dir = P.face; actionA(); }
+}
 function currentDir(){ return padDir || heldKeys[heldKeys.length - 1] || null; }
 
 function facingTile(){ const [dx, dy] = DIRV[G.dir]; return [G.x + dx, G.y + dy]; }
@@ -2510,8 +2582,10 @@ function updateField(dt){
     S.px = lerp(mv.fx, mv.tx, k) * TS; S.py = lerp(mv.fy, mv.ty, k) * TS;
     if (k >= 1){ S.moving = null; S.px = G.x * TS; S.py = G.y * TS; arrive(); }
   } else if (!S.busy && $('dlg').hidden && $('menu').hidden && $('shop').hidden){
-    const d = currentDir(); if (d) tryMove(d);
+    const d = currentDir();
+    if (d){ S.path = null; tryMove(d); } else if (S.path) stepPath();
   }
+  if (S.busy && S.path) S.path = null; // a battle, door or talk stops the walk
   // ambient particles
   const T = THEMES[S.map.theme];
   while (S.amb.length < 36) S.amb.push(newAmb(T.fx, true));
@@ -2534,6 +2608,13 @@ function newAmb(fx, anywhere){
   }
   return p;
 }
+function fieldCam(){
+  const m = S.map, mw = m.w * TS, mh = m.h * TS;
+  let camX = S.px + TS / 2 - VW / 2, camY = S.py + TS / 2 - VH / 2;
+  camX = mw <= VW ? (mw - VW) / 2 : clamp(camX, 0, mw - VW);
+  camY = mh <= VH ? (mh - VH) / 2 : clamp(camY, -TS * .5, mh - VH + TS * 2.6);
+  return [camX, camY];
+}
 function renderField(){
   const m = S.map, T = THEMES[m.theme];
   if (!S.mapCanvas || S.mapTS !== TS){ S.mapCanvas = renderStaticMap(m, TS); S.mapTS = TS; }
@@ -2545,15 +2626,18 @@ function renderField(){
     ctx.fillStyle = 'rgba(255,255,255,.08)';
     for (let i = 0; i < 6; i++){ const x = ((i * 190 - S.px * .2 + S.t * 6) % (VW + 240) + VW + 240) % (VW + 240) - 120, y = ((i * 137 - S.py * .2) % (VH + 160) + VH + 160) % (VH + 160) - 80; ctx.beginPath(); ctx.arc(x, y, 46, 0, 7); ctx.arc(x + 44, y + 10, 34, 0, 7); ctx.fill(); }
   }
-  let camX = S.px + TS / 2 - VW / 2, camY = S.py + TS / 2 - VH / 2;
-  camX = mw <= VW ? (mw - VW) / 2 : clamp(camX, 0, mw - VW);
-  camY = mh <= VH ? (mh - VH) / 2 : clamp(camY, -TS * .5, mh - VH + TS * 2.6);
+  const [camX, camY] = fieldCam();
   const ox = Math.round(-camX), oy = Math.round(-camY);
   ctx.drawImage(S.mapCanvas, ox, oy);
   // animated liquid
   const x0 = Math.max(0, Math.floor(camX / TS)), x1 = Math.min(m.w - 1, Math.ceil((camX + VW) / TS));
   const y0 = Math.max(0, Math.floor(camY / TS)), y1 = Math.min(m.h - 1, Math.ceil((camY + VH) / TS));
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (m.rows[y][x] === '~') drawLiquidAnim(ctx, T, ox + x * TS, oy + y * TS, TS, S.t, x, y);
+  if (S.path && S.path.mark){ // where a tap is taking you
+    const [mx, my] = S.path.mark, cx = ox + mx * TS + TS / 2, cy = oy + my * TS + TS * .82, a = .6 + Math.sin(S.t * 8) * .25;
+    ctx.strokeStyle = `rgba(255,213,140,${a})`; ctx.lineWidth = Math.max(2, TS * .06);
+    ctx.beginPath(); ctx.ellipse(cx, cy, TS * .38, TS * .17, 0, 0, 7); ctx.stroke();
+  }
   // entities sorted by y
   const ents = [];
   for (const o of m.objs){ if (objGone(o)) continue; ents.push({ y: o.y, draw: () => drawObj(o, ox + o.x * TS + TS / 2, oy + o.y * TS + TS) }); }
@@ -2581,7 +2665,7 @@ function renderField(){
   // facing hint (A) when something interactive is in front
   if (!S.busy && !S.moving){
     const [fx, fy] = facingTile(); const o = objAt(m, fx, fy);
-    if (o && o.type !== 'spring'){ const bx = ox + fx * TS + TS / 2, by = oy + fy * TS - TS * .35 + Math.sin(S.t * 5) * 3; ctx.fillStyle = 'rgba(255,181,71,.95)'; ctx.beginPath(); ctx.arc(bx, by - TS * .55, TS * .2, 0, 7); ctx.fill(); ctx.fillStyle = '#3A2200'; ctx.font = `${Math.round(TS * .26)}px Jua, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('A', bx, by - TS * .54); }
+    if (o && o.type !== 'spring'){ const bx = ox + fx * TS + TS / 2, by = oy + fy * TS - TS * .35 + Math.sin(S.t * 5) * 3; ctx.fillStyle = 'rgba(255,181,71,.95)'; ctx.beginPath(); ctx.arc(bx, by - TS * .55, TS * .2, 0, 7); ctx.fill(); ctx.fillStyle = '#3A2200'; ctx.font = `${Math.round(TS * .26)}px Jua, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(showPad ? 'A' : '!', bx, by - TS * .54); }
   }
 }
 function drawObj(o, x, y){
@@ -2611,12 +2695,19 @@ function openMenu(tab = 'party'){
   S.busy = true; setFieldUI(false); AudioSys.sfx('select');
   $('menu').hidden = false; renderMenu(tab);
 }
+function saveAndExit(){ save(); $('menu').hidden = true; S.busy = false; S.path = null; toast(tr('ui.saved')); showTitle(); }
 function closeMenu(){ $('menu').hidden = true; S.busy = false; save(); if (S.mode === 'field') setFieldUI(true); AudioSys.sfx('cancel'); }
 function renderMenu(tab){
   const sh = $('menuSheet'); sh.innerHTML = '';
   const tabs = document.createElement('div'); tabs.className = 'tabs';
   [['party', tr('ui.party')], ['bag', tr('ui.bag')], ['lore', tr('ui.lore')], ['settings', tr('ui.settings')]].forEach(([k, n]) => { const b = document.createElement('button'); b.textContent = n; b.className = tab === k ? 'on' : ''; b.onclick = () => { AudioSys.sfx('select'); renderMenu(k); }; tabs.appendChild(b); });
-  const cl = document.createElement('button'); cl.className = 'close'; cl.textContent = tr('ui.close'); cl.onclick = closeMenu; tabs.appendChild(cl);
+  { // the two things you most often want from this menu, always on top
+    const q = document.createElement('div'); q.className = 'quick';
+    const go = document.createElement('button'); go.className = 'btn gold'; go.textContent = tr('ui.resume'); go.onclick = closeMenu;
+    const out = document.createElement('button'); out.className = 'btn'; out.textContent = tr('ui.saveExit'); out.onclick = saveAndExit;
+    q.append(go, out); sh.appendChild(q);
+    const n = document.createElement('div'); n.className = 'quickNote'; n.textContent = tr('ui.autosave'); sh.appendChild(n);
+  }
   sh.appendChild(tabs);
   const coin = document.createElement('div'); coin.className = 'coins'; coin.style.marginBottom = '10px';
   coin.textContent = tr('t.coinbar', G.coins, G.scales, DIFF[G.diff].name); sh.appendChild(coin);
@@ -2681,9 +2772,7 @@ function renderMenu(tab){
     slider(tr('ui.music'), 'm');
     mk(tr('ui.sfx'), AudioSys.sfxOn, v => { AudioSys.init(); AudioSys.setSfx(v); AudioSys.sfx('confirm'); });
     slider(tr('ui.sfx'), 's');
-    const r = document.createElement('div'); r.className = 'opt'; r.innerHTML = tr('ui.11');
-    const b = document.createElement('button'); b.className = 'btn'; b.style.minHeight = '40px'; b.textContent = tr('ui.12'); b.onclick = () => { save(); $('menu').hidden = true; S.busy = false; showTitle(); };
-    r.appendChild(b); list.appendChild(r);
+    mk(tr('ui.padRow'), showPad, v => { showPad = v; store.set(PAD_KEY, v); });
   }
 }
 function renderLore(list){
@@ -3811,6 +3900,8 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden){ AudioSys.stopTimer(); AudioSys.ctx.suspend().catch(() => {}); }
   else { AudioSys.ctx.resume().catch(() => {}); AudioSys.startTimer(); if (AudioSys.cur) AudioSys.cur.next = AudioSys.ctx.currentTime + .1; }
 });
+// leaving the app keeps where you are standing (only between events, never in the middle of a scene)
+document.addEventListener('visibilitychange', () => { if (document.hidden && G && S.mode === 'field' && !S.busy) save(); });
 /* ---------- Android back button (Capacitor routes it to history.back) ---------- */
 function armBack(){ try { if (!history.state || !history.state.wow) history.pushState({ wow: 1 }, ''); } catch (e) {} }
 function handleBack(){
