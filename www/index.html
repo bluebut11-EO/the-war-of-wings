@@ -261,6 +261,7 @@ html[lang=en] #title .logo .ko{font-size:16px;letter-spacing:.14em}
 
 <script src="js/strings.js"></script>
 <script src="js/bgm.js"></script>
+<script src="js/endcard.js"></script>
 <script>
 (() => {
 /* Title art & motion: local media/ copy first, online copy second, drawn title if both fail. */
@@ -401,7 +402,7 @@ function chordNotes(name){
    inst names a timbre for each layer; drums: k kick, s snare, h hat, o open hat, x kick+hat, t taiko, c clap, r rim, m shaker.
    drums2 / arp only play when the scene is tense (intensity 2) or when arpLv allows. */
 /* Orchestral recordings of the tracks below (js/bgm.js): track name -> loop length in seconds. */
-const BGM_FILES = {"title": 48.0, "home": 38.4, "hub": 45.7143, "forest": 36.9231, "coast": 33.1034, "volcano": 32.0, "crystal": 42.6667, "thunder": 29.0909, "rift": 54.8571, "battle": 87.2727, "boss": 84.3956, "final": 81.7021, "victory": 10.2857, "ending": 49.2308};
+const BGM_FILES = {"end_win": 12.251, "end_lose": 13.14, "title": 48.0, "home": 38.4, "hub": 45.7143, "forest": 36.9231, "coast": 33.1034, "volcano": 32.0, "crystal": 42.6667, "thunder": 29.0909, "rift": 54.8571, "battle": 87.2727, "boss": 84.3956, "final": 81.7021, "victory": 10.2857, "ending": 49.2308};
 const TRACKS = {
   title: { bpm: 80, inst: { lead: 'flute', bass: 'sub', pad: 'strings', arp: 'harp' }, mix: { lead: .15, bass: .2, pad: .075, arp: .05 }, arpLv: 1, arpMode: 'updown', reverb: .5, delay: .25, cutoff: 3000,
     chords: 'D A Bm G D A G A',
@@ -3537,10 +3538,12 @@ async function finishBattle(){
         if (nw) await blog(tr('t.learn', DRAGONS[id].name, nw.n), 1100);
       }
     }
+    if (B.enemies.some(e => e.boss)){ AudioSys.stop(); await showEndCard(true); }
   } else if (res === 'lose'){
     AudioSys.sfx('lose'); AudioSys.stop();
     Clips.play('no', { force: true });
     await blog(tr('b.37'), 1200);
+    await showEndCard(false);
   }
   await fade(true);
   $('bui').hidden = true; B.on = false; S.mode = 'field';
@@ -3716,6 +3719,12 @@ async function hatchEgg(){
   toast(tr('s.44')); AudioSys.sfx('door');
 }
 
+/* full-screen picture card with its own song after a boss win or any defeat; it lasts as long as the song (tap skips) */
+function showEndCard(win){
+  if (TIME.fast || !window.EndCard) return Promise.resolve();
+  return EndCard.show({ img: 'media/art/end/' + (win ? 'win' : 'lose') + '.webp', win, cue: win ? 'end_win' : 'end_lose',
+    title: tr(win ? 'ec.win' : 'ec.lose'), sub: tr(win ? 'ec.winSub' : 'ec.loseSub'), hint: tr('ec.tap') });
+}
 async function bossEncounter(o){
   const rid = S.map.id, R = REGIONS[rid];
   S.bossId = o.id; S.bossCalm = false;
@@ -4056,7 +4065,7 @@ function drawIntro(g, W, H, i, st, T){
 window.__wow = {
   get G(){ return G; }, openIntro, closeIntro, get IN(){ return IN; }, get B(){ return B; }, get S(){ return S; }, MAPS, getMap, REGIONS, BOSSES, audio: AudioSys, TRACKS,
   fast(on){ TIME.fast = on; S.autoDialog = on; S.autoBattle = on; },
-  newGame, enterMap, interact, randomBattle, bossEncounter, startBattle, avgLevel, owned, statsFor, say, closeDialog, openMenu, ending, joinDragon, handleLose,
+  newGame, enterMap, interact, randomBattle, bossEncounter, startBattle, avgLevel, owned, statsFor, say, closeDialog, openMenu, ending, joinDragon, handleLose, showEndCard,
   async interactAt(x, y){ const o = objAt(S.map, x, y); if (o) await interact(o); return !!o; },
   async boss(){ const o = S.map.objs.find(o => o.type === 'boss'); if (o) await bossEncounter(o); },
   icon(c, mask){ const x = c.getContext('2d'), N = c.width; x.save(); if (artOk('sol')){ const gr0 = x.createRadialGradient(N * .5, N * .42, N * .05, N * .5, N * .5, N * .75); gr0.addColorStop(0, '#3A4A9A'); gr0.addColorStop(1, '#141A33'); x.fillStyle = gr0; x.fillRect(0, 0, N, N); drawPaintedDragon(x, 'sol', N * .5, N * .58, N * (mask ? .42 : .55), 1.2, { still: true }); x.restore(); return; } const gr = x.createRadialGradient(N * .5, N * .42, N * .05, N * .5, N * .5, N * .75); gr.addColorStop(0, '#3A4A9A'); gr.addColorStop(1, '#141A33'); x.fillStyle = gr; x.fillRect(0, 0, N, N);
