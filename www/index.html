@@ -2105,9 +2105,9 @@ let VW = 0, VH = 0, DPR = 1, TS = 48;
 const KO = { get hajun(){ return tr('kid.hajun'); }, get hana(){ return tr('kid.hana'); } };
 const kidName = w => KO[w];
 const DIFF = {
-  easy:   { name: '아기용', sub: '쉬움 · 7세 이상', dmg: .6, hp: 1, enc: .6, gauge: 1.5, penalty: false, smart: false, desc: '적이 약하고, 져도 잃는 게 없어요.' },
-  normal: { name: '날개용', sub: '보통 · 10세 이상', dmg: 1, hp: 1, enc: 1, gauge: 1, penalty: true, smart: false, desc: '알맞은 긴장감. 지면 코인 절반을 잃어요.' },
-  hard:   { name: '하늘용', sub: '어려움', dmg: 1.35, hp: 1.2, enc: 1.25, gauge: .8, penalty: true, smart: true, desc: '적이 강하고 약한 용을 노려요.' },
+  easy:   { name: '아기용', sub: '쉬움 · 7세 이상', dmg: .6, hp: 1, enc: .6, gauge: 1.5, penalty: { coin: .2, xp: 0, item: 0 }, smart: false, desc: '적이 약해요. 지면 코인을 조금 잃어요.' },
+  normal: { name: '날개용', sub: '보통 · 10세 이상', dmg: 1, hp: 1, enc: 1, gauge: 1, penalty: { coin: .5, xp: .5, item: 0 }, smart: false, desc: '알맞은 긴장감. 지면 코인 절반과 모은 경험치 절반을 잃어요.' },
+  hard:   { name: '하늘용', sub: '어려움', dmg: 1.35, hp: 1.2, enc: 1.25, gauge: .8, penalty: { coin: .7, xp: 1, item: .5 }, smart: true, desc: '적이 강하고 약한 용을 노려요. 지면 많이 잃어요.' },
 };
 const SAVE_KEY = 'wow-save-v1';
 let G = null;            // saved game state
@@ -3549,13 +3549,22 @@ async function finishBattle(){
 }
 
 async function handleLose(){
-  const pen = DIFF[G.diff].penalty;
+  // Falling in battle costs something on every difficulty, more on the harder ones:
+  // coins, the XP each dragon gathered toward its next level, and (Sky Dragon) half the bag.
+  const pen = DIFF[G.diff].penalty || { coin: .5, xp: 0, item: 0 };
   healAll();
-  const lost = pen ? Math.floor(G.coins / 2) : 0; G.coins -= lost;
+  const lost = Math.floor(G.coins * pen.coin); G.coins -= lost;
+  let xpLost = false, itemsLost = 0;
+  if (pen.xp) for (const id of owned()){ const p = G.party[id]; const cut = Math.floor(p.xp * pen.xp); if (cut > 0){ p.xp -= cut; xpLost = true; } }
+  if (pen.item) for (const k in G.items){ const cut = Math.floor(G.items[k] * pen.item); if (cut > 0){ G.items[k] -= cut; itemsLost += cut; } }
+  const lines = [lost ? tr('t.lost', lost) : tr('b.wake')];
+  if (xpLost) lines.push(tr('t.lostXp'));
+  if (itemsLost) lines.push(tr('t.lostItems', itemsLost));
   const sp = G.spring || { map: S.map.id, x: S.map.start[0], y: S.map.start[1] };
   await enterMap(sp.map, sp.x, sp.y, { noFade: true });
   await fade(false);
-  await say([['L', pen ? tr('t.lost', lost) : tr('b.wake')], ['sol:determined', tr('b.again')]]);
+  await say([['L', lines.join(' ')], ['sol:determined', tr('b.again')]]);
+  save();
   closeDialog();
 }
 async function randomBattle(){
@@ -4047,7 +4056,7 @@ function drawIntro(g, W, H, i, st, T){
 window.__wow = {
   get G(){ return G; }, openIntro, closeIntro, get IN(){ return IN; }, get B(){ return B; }, get S(){ return S; }, MAPS, getMap, REGIONS, BOSSES, audio: AudioSys, TRACKS,
   fast(on){ TIME.fast = on; S.autoDialog = on; S.autoBattle = on; },
-  newGame, enterMap, interact, randomBattle, bossEncounter, startBattle, avgLevel, owned, statsFor, say, closeDialog, openMenu, ending, joinDragon,
+  newGame, enterMap, interact, randomBattle, bossEncounter, startBattle, avgLevel, owned, statsFor, say, closeDialog, openMenu, ending, joinDragon, handleLose,
   async interactAt(x, y){ const o = objAt(S.map, x, y); if (o) await interact(o); return !!o; },
   async boss(){ const o = S.map.objs.find(o => o.type === 'boss'); if (o) await bossEncounter(o); },
   icon(c, mask){ const x = c.getContext('2d'), N = c.width; x.save(); if (artOk('sol')){ const gr0 = x.createRadialGradient(N * .5, N * .42, N * .05, N * .5, N * .5, N * .75); gr0.addColorStop(0, '#3A4A9A'); gr0.addColorStop(1, '#141A33'); x.fillStyle = gr0; x.fillRect(0, 0, N, N); drawPaintedDragon(x, 'sol', N * .5, N * .58, N * (mask ? .42 : .55), 1.2, { still: true }); x.restore(); return; } const gr = x.createRadialGradient(N * .5, N * .42, N * .05, N * .5, N * .5, N * .75); gr.addColorStop(0, '#3A4A9A'); gr.addColorStop(1, '#141A33'); x.fillStyle = gr; x.fillRect(0, 0, N, N);
